@@ -1,3 +1,23 @@
+libite (2.7.0) stable; urgency=medium
+
+  * New helper functions, most of them from Finit and Infix, see the
+    ChangeLog for the full list
+  * New terminal functions for full screen programs: ttraw(), ttcooked(),
+    and getkey()
+  * New function copyfilecb(), copyfile() with a callback for progress
+  * New options to copyfile() and rsync(): LITE_FOPT_NOSUID,
+    LITE_FOPT_NOFOLLOW, LITE_FOPT_RSYNC_LINKS, LITE_FOPT_RSYNC_DIRLINKS
+  * strlcpy(), strlcat(), and reallocarray() now come from the C library,
+    they are only built when it lacks them
+  * New example, lc, a small two-pane file manager
+  * movefile() to another file system works like mv(1)
+  * rsync() creates the destination directory when it is missing
+  * Many fixes to copyfile(), rsync(), mkpath(), lfile, and telnet, see
+    the ChangeLog for details
+  * Update symbols file with what was added in 2.6.0 and 2.7.0
+
+ -- Joachim Wiberg <troglobit@gmail.com>  Sun, 27 Dec 2026 18:00:00 +0100
+
 libite (2.6.0) stable; urgency=medium
 
   * New APIs from Infix Project:

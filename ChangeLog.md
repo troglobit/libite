@@ -4,8 +4,8 @@ Change Log
 All notable changes to the project are documented in this file.
 
 
-[v2.7.0][UNRELEASED]
---------------
+[v2.7.0][] - 2026-12-27
+-----------------------
 
 ### Changes
 - New helper functions, most of them from Finit and Infix:
@@ -60,6 +60,10 @@ All notable changes to the project are documented in this file.
   v2.38 and the last since v2.26, so there `libite.so` no longer exports
   them, programs get them from the C library instead.  The new header
   `liteconf.h`, made by `configure`, tells which ones libite has
+- Bump ABI version, new functions and options.  The library is backwards
+  compatible, so the soname is still `libite.so.5`
+- The API documentation has moved to <https://troglobit.github.io/libite/>
+  and is now grouped by topic, with a navigation tree and a search box
 - Document that `which()` and `whichp()` skip empty components in
   `PATH`, the current directory is only searched when listed, e.g., `.`
 
@@ -633,7 +637,8 @@ problems this may cause!
 Initial extraction of frog DNA from [Finit][].  See [README][] for API details.
 
 
-[UNRELEASED]: https://github.com/troglobit/libite/compare/v2.6.2...HEAD
+[UNRELEASED]: https://github.com/troglobit/libite/compare/v2.7.0...HEAD
+[v2.7.0]: https://github.com/troglobit/libite/compare/v2.6.2...v2.7.0
 [v2.6.2]: https://github.com/troglobit/libite/compare/v2.6.1...v2.6.2
 [v2.6.1]: https://github.com/troglobit/libite/compare/v2.6.0...v2.6.1
 [v2.6.0]: https://github.com/troglobit/libite/compare/v2.5.3...v2.6.0
