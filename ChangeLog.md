@@ -47,6 +47,11 @@ All notable changes to the project are documented in this file.
 - Fix `copyfile()` emptying a file that was copied onto itself, it now
   fails with `EINVAL`.  The same applied to `rsync()` of a directory
   onto itself
+- Fix `textcolor()` and `textbackground()` in `conio.h`, each reset what
+  the other had set, so a text color could not be used on a colored
+  background.  They now leave the other attributes alone, and `BLACK`
+  is black, it used to reset the color.  Use `textattr(RESETATTR)` to
+  reset
 - Fix dangling else warning from `textattr()`, `textcolor()`, and
   `textbackground()` in `conio.h` when used in an `if` statement without
   braces.  Also, `conio.h` did not include `string.h`, which

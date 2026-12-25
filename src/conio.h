@@ -85,21 +85,15 @@ extern "C"
 /** Show Cursor */
 #define showcursor()          fputs("\033[?25h", stdout)
 
-/** Set Graphics Mode (attr, color, val) */
-#define __set_gm(a,c,v)							\
-	do {								\
-		if (!(c))						\
-			fprintf(stdout, "\033[%dm", a);			\
-		else							\
-			fprintf(stdout, "\033[%d;%dm", (c) & 0x10 ? 1 : 0, ((c) & 0xF) + v); \
-	} while (0)
-
-/** Set text attribute */
-#define textattr(attr)        __set_gm(attr, 0, 0)
-/** Set text color */
-#define textcolor(color)      __set_gm(RESETATTR, color, 30)
-/** Set text background */
-#define textbackground(color) __set_gm(RESETATTR, color, 40)
+/** Set text attribute, RESETATTR also resets the colors */
+#define textattr(attr)        fprintf(stdout, "\033[%dm", attr)
+/**
+ * Set text color, the other attributes and the background are kept.
+ * The colors from DARKGREY and up are the bright ones.
+ */
+#define textcolor(color)      fprintf(stdout, "\033[%d;%dm", (color) & 0x10 ? 1 : 22, ((color) & 0xF) + 30)
+/** Set text background, the other attributes and the text color are kept */
+#define textbackground(color) fprintf(stdout, "\033[%dm", ((color) & 0xF) + 40)
 
 /** Keys returned by getkey(), other keys are the byte they send */
 enum {
