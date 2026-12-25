@@ -7,12 +7,12 @@ Table of Contents
 
 * [Introduction](#introduction)
 * [Using -lite](#using--lite)
-* [API](doc/API.md#overview)
+* [API](doc/API.md)
   * [Important Node](doc/API.md#important-note)
   * [Helper Macros](doc/API.md#helper-macros)
   * [Generic Functions](doc/API.md#generic-functions)
   * [GNU Functions](doc/API.md#gnu-functions)
-  * [OpenBSD/NetBSD/FreeBSD Functions](doc/API.md#openbsd-netbsd-freebsd-functions)
+  * [OpenBSD/NetBSD/FreeBSD Functions](doc/API.md#openbsdnetbsdfreebsd-functions)
 * [Build & Install](#build--install)
 * [Origin & References](#origin--references)
 
