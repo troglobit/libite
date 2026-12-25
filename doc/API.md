@@ -148,6 +148,27 @@ parse simple line based files.
   Wrapper for `lfopen()`, `lfgetint()`, and `lfclose()`.  Useful for
   when only reading a single `key` from a file.
 
+- `fgetkey(file, key)`
+
+  Find the value of `key` in a file with `key=value` lines, like
+  `/etc/os-release`.  A quoted value is unquoted.  The result is in a
+  buffer owned by the function that the next call overwrites, so copy
+  it if you need it for longer.  Returns `NULL` if `key` is not found.
+
+  > **Note:** in Infix a line was limited to 255 characters, here there
+  > is no limit.  The next call may free the buffer, not only overwrite
+  > it, so a pointer from an earlier call must not be used after it.
+
+- `fgetval(line, key, sep)`
+
+  If `line` starts with `key`, followed by any of the characters in
+  `sep`, return the value in a malloc'ed string.  A quoted value is
+  unquoted.  Use `sep` "= \t" to also accept `key = value`.
+
+  > **Note:** in Finit a key with a character from `sep` in it never
+  > matched, now it can.  A value of only one quote character came back
+  > empty, now it is returned as is.
+
 - `makepath(dir)`
 
   Create all components of the specified directory.
@@ -365,6 +386,17 @@ Trim, match, convert, and safely copy strings.
 
   Trims a string from any leading and trailing white-space, returns the
   trimmed result in the same buffer.
+
+- `unquote(str)`
+
+  Strip matching single or double quotes from a string, in place.
+  Returns a pointer to the unquoted string.
+
+  > **Note:** this is the Infix function.  A string that is only one
+  > quote character came back empty, now it is returned as is.  `NULL`
+  > crashed, now it is returned as is too.  Finit has another function
+  > with this name, `unquote(char **str, char *end)`, which this one
+  > does not replace.
 
 - `strdupa(str)`
 

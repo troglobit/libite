@@ -8,6 +8,7 @@ EXTRA_DIST     += data/fexist/link data/fexist/regular data/lfile/fstab
 EXTRA_DIST     += data/lfile/group data/lfile/passwd data/lfile/protocols
 EXTRA_DIST     += data/lfile/services data/which/executable
 EXTRA_DIST     += data/which/executable-link data/which/regular
+EXTRA_DIST     += data/fgetkey/os-release
 
 CLEANFILES      = *~ *.trs *.log
 
@@ -23,6 +24,7 @@ TESTS          += fcopyfile
 TESTS          += copyfile-symlink
 TESTS          += dir
 TESTS          += fexist
+TESTS          += fgetkey
 TESTS          += fisdir
 TESTS          += fopenf
 TESTS          += fsendfile

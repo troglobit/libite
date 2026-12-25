@@ -8,6 +8,7 @@
 /copyfile-symlink
 /dir
 /fexist
+/fgetkey
 /fisdir
 /fopenf
 /fsendfile

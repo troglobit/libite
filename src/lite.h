@@ -105,6 +105,7 @@ typedef struct lfile lfile_t;		/**< Opqaue context struct for lfile APIs */
 typedef struct sdbuf sdbuf_t;		/**< Opqaue context struct for telnet APIs */
 
 char   *chomp      (char *str);
+char   *unquote    (char *str);
 
 int     erasef     (const char *fmt, ...) __attribute__ ((format (printf, 1, 2)));
 	
@@ -150,6 +151,8 @@ char   *lftok      (lfile_t *lf);
 char   *lfgetkey   (lfile_t *lf, const char *key);
 int     lfgetint   (lfile_t *lf, const char *key);
 int     fgetint    (const char *file, const char *sep, const char *key);
+char   *fgetkey    (const char *file, const char *key);
+char   *fgetval    (const char *line, const char *key, const char *sep);
 
 int     fmkpath    (mode_t mode, const char *fmt, ...) __attribute__ ((format (printf, 2, 3)));
 int     mkpath     (const char *dir, mode_t mode);

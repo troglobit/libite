@@ -1,0 +1,8 @@
+NAME="Frog Linux"
+VERSION_ID=26.12
+ID=frog
+ID_LIKE='debian ubuntu'
+PRETTY_NAME="Frog Linux 26.12 (Ribbit)"
+HOME_URL="https://example.com/?a=b"
+EMPTY=
+LONE="unterminated
