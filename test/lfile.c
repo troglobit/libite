@@ -38,6 +38,29 @@ static int fstab(void)
 	return 0;
 }
 
+/* A long comment must not be read as several lines */
+static int longline(void)
+{
+	char *fn = "/tmp/libite-lfile-long";
+	char pad[300];
+	FILE *fp;
+	int val;
+
+	memset(pad, 'x', sizeof(pad) - 1);
+	pad[sizeof(pad) - 1] = 0;
+
+	fp = fopen(fn, "w");
+	if (!fp)
+		return 1;
+	fprintf(fp, "# %s foo 1\nfoo 42\n", pad);
+	fclose(fp);
+
+	val = fgetint(fn, " \n\t", "foo");
+	remove(fn);
+
+	return test(val != 42, "Value of key after a long comment line");
+}
+
 int main(void)
 {
 	int val;
@@ -70,5 +93,5 @@ int main(void)
 	}
 	printf("nobody is uid %d\n", val);
 
-	return fstab();
+	return fstab() + longline();
 }

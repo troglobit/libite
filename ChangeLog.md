@@ -34,6 +34,8 @@ All notable changes to the project are documented in this file.
   copy the wrong file or directory and write one byte past a buffer.
   There is no longer a limit on the path length.  Errors in
   sub-directories are now also reported
+- Fix `lftok()` and friends reading a line longer than 255 characters
+  as several lines.  There is no longer a limit on the line length
 - Fix `copyfile()` not preserving the source file mode when the process
   umask is more restrictive
 - Fix `mkpath()`, and `fmkpath()`, not applying the given mode when the

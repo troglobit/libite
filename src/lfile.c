@@ -31,7 +31,8 @@
 /** @private for internal use only */
 typedef struct lfile {
 	FILE *fp;		/**< FILE pointer to current stream */
-	char buf[256];		/**< Internal buffer, limted to 256 bytes per line */
+	char *buf;		/**< Current line, allocated by getline() */
+	size_t len;		/**< Size of buf */
 	char *save;		/**< Internal save pointer */
 	const char *sep;	/**< Record separator, from lfopen() */
 } lfile_t;
@@ -53,12 +54,10 @@ lfile_t *lfopen(const char *file, const char *sep)
 		return NULL;
 	}
 
-	/* Use calloc for clearing buf on behalf of lftok() */
-	lf = calloc(sizeof(*lf), sizeof(char));
+	lf = calloc(1, sizeof(*lf));
 	if (lf) {
 		lf->fp   = fopen(file, "r");
 		lf->sep  = sep;
-		lf->save = lf->buf;
 
 		if (!lf->fp) {
 			free(lf);
@@ -81,6 +80,7 @@ void lfclose(lfile_t *lf)
 
 	if (lf->fp)
 		fclose(lf->fp);
+	free(lf->buf);
 	free(lf);
 }
 
@@ -101,11 +101,14 @@ char *lftok(lfile_t *lf)
 		return NULL;
 	}
 
-	token = strtok_r(NULL, lf->sep, &lf->save);
+	/* Continue on the current line, if there is one */
+	token = lf->save ? strtok_r(NULL, lf->sep, &lf->save) : NULL;
 	if (token)
 		return token;
 
-	while (fgets(lf->buf, sizeof(lf->buf), lf->fp)) {
+	/* getline() may move the buffer */
+	lf->save = NULL;
+	while (getline(&lf->buf, &lf->len, lf->fp) != -1) {
 		if (lf->buf[0] == '#')
 			continue;
 
