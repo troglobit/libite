@@ -10,13 +10,11 @@ make sure your `umask()` is correct so you do not accidentally create
 files and directories accessible to other users than intended.
 
 
-Helper Macros
--------------
+Files and Directories
+---------------------
 
-- `atonum(str)`
-
-  Convert string to natural number, works for 32-bit non-negative
-  integers.  Returns -1 on error.  (Uses `strtonum()` internally.)
+Copy, move, create, remove, and check files and directories, and
+parse simple line based files.
 
 - `blkdev(dev)`
 
@@ -42,10 +40,6 @@ Helper Macros
 
   Create a FIFO, like `mkfifo()`.  Errors on `stderr`
 
-- `min(a,b)`/`max(a,b)`
-
-  These macros take care to avoid double evaluation.
-
 - `touch(path)`
 
   Create a file, or update mtime.  Errors on `stderr`
@@ -57,39 +51,6 @@ Helper Macros
 - `S_ISEXEC(mode_t m)`
 
   Mysteriously missing from GLIBC
-
-- `ISCLR(word,bit)`
-
-  Is bit in (integer) word cleared?
-
-- `ISSET(word,bit)`
-
-  Is bit in (integer) word set?
-
-- `ISOTHER(word,bit)`
-
-  Are any other bits, except bit, in (integer) word set?
-
-- `SETBIT(word,bit)`
-
-  Set bit in (integer) word.
-
-- `CLRBIT(word,bit)`
-
-  Clear bit in (integer) word.
-
-- `NELEMS(array)`
-
-  Returns the number of elements in an array.  From the great book, The
-  Practice of Programming, by Kernighan and Pike.
-
-
-Generic Functions
------------------
-
-- `chomp(str)`
-
-  Perl like chomp function, chop off last char if newline.
 
 - `copyfile(src, dst, len, opt)`
 
@@ -146,11 +107,6 @@ Generic Functions
   `dst` is allowed to be `NULL` to be able to read and discard `len`
   bytes from `src`.
 
-- `ifconfig(ifname, addr, mask, up)`
-
-  Basic ifconfig like operations on an interface.  Only supports IPv4
-  addresses.  Note that mask is not CIDR notation.
-
 - `lfopen(file, sep)`, `lfclose(lf)`
 
   LITE file API for parsing UNIX style configuration files like
@@ -194,47 +150,6 @@ Generic Functions
   with the `dst` name.  On successful operation the source is removed
   and the function returns POSIX OK (0).
 
-- `pidfile(name)`
-
-  Create a daemon PID file using either the `name` as a full path, if
-  `name` starts with `/`, or in `_PATH_VARRUN` using `name` as the
-  basename of the application.  If `name` is `NULL`, then `__progname`
-  is used as the basename.  The resulting file name is available to the
-  user as a read-only pointer:
-
-        extern char *__pidfile_name;
-
-  Use this function to create a PID file for your daemon when it is
-  ready to receive signals.  A client application may poll for the
-  existence of this file, so make sure to have your signal handlers
-  properly setup before calling this function.
-
-  The PID file is removed when the program exits, using an `atexit()`
-  handler.  However, depending on how the program terminates the file
-  may still exist even though the program is no longer running.
-
-  Calling this function multiple times updates the mtime of the file.
-  Only one `atexit()` handler is created, regardless of the amount of
-  times the function is called.  If the file is removed, subsequent
-  calls to this function will recreate the file.
-  
-  See below for a link to OpenBSD man page.
-
-- `pidfile_read(pidfile)`
-
-  Read PID from pid file created by `pidfile()`.
-
-- `pidfile_signal(pidfile, signal)`
-
-  Send signal to PID found in pid file created by `pidfile()`.
-
-- `progress(percent, max_width)`
-
-  Simple ASCII progress bar with a spinner.  Start it with `percent=0`
-  and set the `max_width=chars` to indicate width of the progress bar.
-  Called multiple times with the same percentage value cause spinner to
-  spin.
-
 - `rsync(src, dst, opt, *filter())`
 
   Very simple `rsync()` to copy files and directories recursively.  It
@@ -258,48 +173,6 @@ Generic Functions
   In releases prior to v2.0 the argument controlling pruning was called
   `delete`, it is now called `opt`.  The APIs are 100% compatible if the
   value `1` was used.
-
-- `runbg(cmd, delay)`
-
-  Run a command in the background, after delay microseconds, essentially
-  a background `execvp()` with a delay.  The function employs double-fork
-  to prevent zombies and closes all open files, including stdio.
-
-  Not available on systems without `fork()`, e.g., uClibc on a CPU with
-  no MMU.  The library is then built without it.
-
-```C
-    char *cmd[] = { "sh", "-c", "echo 'hej' >/tmp/foo", NULL};
-
-    runbg(cmd, 200000); /* Create /tmp/foo after 200 millisec */
-    /* Execution continues here immediately */
-```
-
-- `strmatch(str, list)`, `strnmatch(str, list, len)`
-
-  Find matching string in an array of strings.  Returns index in array on
-  match, or `-1` on error or not found.  `strnmatch()` takes an extra arg
-  to compare only `len` number of characters from `str`.
-
-- `strtrim(str)`
-
-  Trims a string from any leading and trailing white-space, returns the
-  trimmed result in the same buffer.
-
-- `systemf(fmt, ...)`
-
-  Like `system()`, but takes a formatted string as argument.  This
-  greatly simplifies operations that usually consist of composing a
-  command from parts into a dynamic buffer before calling it.
-
-- `telnet_open(addr, port), telnet_close(ctx), telnet_expect(ctx, script, output)`
-
-  Poor mans telnet expect in C.  Opens connection to a Telnet service;
-  FTP, Telnet, similar, and run an expect-like script.
-
-- `telnet_session(addr, port, script output)`
-
-  Wrapper for the above three in one API.
 
 - `tempfile()`
 
@@ -327,14 +200,14 @@ Generic Functions
   **Note:** `which("/bin/ps aux")` will return `/bin/ps`, or `TRUE`,
   provided of course `/bin/ps` exists.
 
-- `yorn(fmt, ...)`
+- `fparseln(fp, *len, *lineno, delim, flags)`
 
-  Pose a question to user, appended with `(y/N)?`, returns `TRUE` for
-  yes (both `y` and `Y` are handled) and `FALSE` for everything else.
+  From *BSD, missing on Linux.
+  http://man.openbsd.org/OpenBSD-current/man3/fparseln.3
 
 
-Procfile Functions
-------------------
+Reading and Writing Values
+--------------------------
 
 These functions can be used to simplify access to data in `/proc` and
 `/sys` on a Linux system.
@@ -403,37 +276,96 @@ Read and write 32-bit and 64-bit signed values from/to files.
   `errno` variable set to a value from either `fopen()` or `fclose()`.
 
 
-GNU Functions
--------------
+Strings
+-------
 
-The following are useful GNU functions, that do not exist on *BSD, and
-some other platforms.
+Trim, match, convert, and safely copy strings.
+
+- `atonum(str)`
+
+  Convert string to natural number, works for 32-bit non-negative
+  integers.  Returns -1 on error.  (Uses `strtonum()` internally.)
+
+- `min(a,b)`/`max(a,b)`
+
+  These macros take care to avoid double evaluation.
+
+- `chomp(str)`
+
+  Perl like chomp function, chop off last char if newline.
+
+- `strmatch(str, list)`, `strnmatch(str, list, len)`
+
+  Find matching string in an array of strings.  Returns index in array on
+  match, or `-1` on error or not found.  `strnmatch()` takes an extra arg
+  to compare only `len` number of characters from `str`.
+
+- `strtrim(str)`
+
+  Trims a string from any leading and trailing white-space, returns the
+  trimmed result in the same buffer.
 
 - `strdupa(str)`
 
+  From GNU, does not exist on *BSD and some other platforms.
   http://man7.org/linux/man-pages/man3/strdupa.3.html
 
 - `strndupa(str)`
 
+  From GNU, does not exist on *BSD and some other platforms.
   http://man7.org/linux/man-pages/man3/strndupa.3.html
 
 - `strnlen(str, lim)`
 
+  From GNU, does not exist on *BSD and some other platforms.
   http://man7.org/linux/man-pages/man3/strnlen.3.html
 
+- `strlcpy(dst, src, len)`
 
-OpenBSD/NetBSD/FreeBSD Functions
---------------------------------
+  From *BSD, missing on Linux.
+  http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man3/strlcpy.3
 
-The following are popular functions and highly useful macros from the
-*BSD world of UNIX that are sadly missing on Linux.
+- `strlcat(dst, src, len)`
 
-- `fparseln(fp, *len, *lineno, delim, flags)`
+  From *BSD, missing on Linux.
+  http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man3/strlcat.3
 
-  http://man.openbsd.org/OpenBSD-current/man3/fparseln.3
+- `strtonum()`
 
-- `pidfile(basename)`
+  From *BSD, missing on Linux.
+  http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man3/strtonum.3
 
+
+Processes
+---------
+
+PID files and running other programs.
+
+- `pidfile(name)`
+
+  Create a daemon PID file using either the `name` as a full path, if
+  `name` starts with `/`, or in `_PATH_VARRUN` using `name` as the
+  basename of the application.  If `name` is `NULL`, then `__progname`
+  is used as the basename.  The resulting file name is available to the
+  user as a read-only pointer:
+
+        extern char *__pidfile_name;
+
+  Use this function to create a PID file for your daemon when it is
+  ready to receive signals.  A client application may poll for the
+  existence of this file, so make sure to have your signal handlers
+  properly setup before calling this function.
+
+  The PID file is removed when the program exits, using an `atexit()`
+  handler.  However, depending on how the program terminates the file
+  may still exist even though the program is no longer running.
+
+  Calling this function multiple times updates the mtime of the file.
+  Only one `atexit()` handler is created, regardless of the amount of
+  times the function is called.  If the file is removed, subsequent
+  calls to this function will recreate the file.
+  
+  From *BSD, missing on Linux.
   http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man3/pidfile.3
 
   **Note:** the version of `pidfile()` in -lite has been extended to
@@ -443,30 +375,121 @@ The following are popular functions and highly useful macros from the
 	- `__pidfile_path`: prefix path, default `_PATH_VARRUN`.  Notice the
 	  trailing slash requirement if you want to override it!
 	- `__pidfile_name`: full path to PID file , similar to `__progname`.
-	  See previous section for details.
+	  See above for details.
+
+- `pidfile_read(pidfile)`
+
+  Read PID from pid file created by `pidfile()`.
+
+- `pidfile_signal(pidfile, signal)`
+
+  Send signal to PID found in pid file created by `pidfile()`.
+
+- `runbg(cmd, delay)`
+
+  Run a command in the background, after delay microseconds, essentially
+  a background `execvp()` with a delay.  The function employs double-fork
+  to prevent zombies and closes all open files, including stdio.
+
+  Not available on systems without `fork()`, e.g., uClibc on a CPU with
+  no MMU.  The library is then built without it.
+
+```C
+    char *cmd[] = { "sh", "-c", "echo 'hej' >/tmp/foo", NULL};
+
+    runbg(cmd, 200000); /* Create /tmp/foo after 200 millisec */
+    /* Execution continues here immediately */
+```
+
+- `systemf(fmt, ...)`
+
+  Like `system()`, but takes a formatted string as argument.  This
+  greatly simplifies operations that usually consist of composing a
+  command from parts into a dynamic buffer before calling it.
+
+
+Terminal
+--------
+
+Progress bars and yes-or-no prompts.
+
+- `progress(percent, max_width)`
+
+  Simple ASCII progress bar with a spinner.  Start it with `percent=0`
+  and set the `max_width=chars` to indicate width of the progress bar.
+  Called multiple times with the same percentage value cause spinner to
+  spin.
+
+- `yorn(fmt, ...)`
+
+  Pose a question to user, appended with `(y/N)?`, returns `TRUE` for
+  yes (both `y` and `Y` are handled) and `FALSE` for everything else.
+
+
+Networking
+----------
+
+Interface setup and a small telnet client.
+
+- `ifconfig(ifname, addr, mask, up)`
+
+  Basic ifconfig like operations on an interface.  Only supports IPv4
+  addresses.  Note that mask is not CIDR notation.
+
+- `telnet_open(addr, port), telnet_close(ctx), telnet_expect(ctx, script, output)`
+
+  Poor mans telnet expect in C.  Opens connection to a Telnet service;
+  FTP, Telnet, similar, and run an expect-like script.
+
+- `telnet_session(addr, port, script output)`
+
+  Wrapper for the above three in one API.
+
+
+Macros and Memory
+-----------------
+
+Bit and array helper macros, `reallocarray()`, and the *BSD queue and
+tree macros.
+
+- `ISCLR(word,bit)`
+
+  Is bit in (integer) word cleared?
+
+- `ISSET(word,bit)`
+
+  Is bit in (integer) word set?
+
+- `ISOTHER(word,bit)`
+
+  Are any other bits, except bit, in (integer) word set?
+
+- `SETBIT(word,bit)`
+
+  Set bit in (integer) word.
+
+- `CLRBIT(word,bit)`
+
+  Clear bit in (integer) word.
+
+- `NELEMS(array)`
+
+  Returns the number of elements in an array.  From the great book, The
+  Practice of Programming, by Kernighan and Pike.
 
 - `reallocarray(ptr, nmemb, size)`
 
+  From *BSD, missing on Linux.
   http://man.openbsd.org/OpenBSD-current/man3/reallocarray.3
-
-- `strlcpy(dst, src, len)`
-
-  http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man3/strlcpy.3
-
-- `strlcat(dst, src, len)`
-
-  http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man3/strlcat.3
-
-- `strtonum()`
-
-  http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man3/strtonum.3
 
 - `sys/queue.h` API
 
+  From *BSD, with the `_SAFE` macros that GLIBC lacks.
   http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man3/LIST_EMPTY.3
 
 - `sys/tree.h` API
 
+  From *BSD, missing on Linux.
   Niels Provos' famous splay and red-black tree implementation.
 
   http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man3/SPLAY_FOREACH.3
