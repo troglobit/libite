@@ -6,6 +6,7 @@
 /chownr
 /copyfile
 /copyfile-same
+/copyfilecb
 /data.stamp
 /dirempty
 /fcopyfile

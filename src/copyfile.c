@@ -68,8 +68,10 @@ static int adjust_target(const char *src, char **dst)
 }
 
 /* Copy up to num bytes, stops at EOF.  Returns bytes copied, or -1 */
-static ssize_t do_copy(int in, int out, size_t num, char *buffer, size_t len)
+static ssize_t do_copy(int in, int out, size_t num, char *buffer, size_t len,
+		       copyfile_cb_t cb, void *arg)
 {
+	size_t total = num;
 	ssize_t size = 0;
 
 	while (num > 0) {
@@ -98,6 +100,11 @@ static ssize_t do_copy(int in, int out, size_t num, char *buffer, size_t len)
 
 		size += ret;
 		num  -= ret;
+
+		if (cb && cb(size, total, arg)) {
+			errno = ECANCELED;
+			return -1;
+		}
 	}
 
 	return size;
@@ -146,6 +153,34 @@ static void set_mtime(int in, int out)
  * @ingroup file
  */
 ssize_t copyfile(const char *src, const char *dst, int len, int opt)
+{
+	return copyfilecb(src, dst, len, opt, NULL, NULL);
+}
+
+/**
+ * Copy a file to another, with a callback to follow the progress.
+ * @param src Full path name to source file.
+ * @param dst Full path name to target file.
+ * @param len Number of bytes to copy, zero (0) for entire file.
+ * @param opt An option mask of ::LITE_FOPT_COPYFILE_SYM, ::LITE_FOPT_KEEP_MTIME
+ * @param cb  Callback, or @c NULL
+ * @param arg Argument to @p cb
+ *
+ * Like copyfile(), but calls @p cb after every block written, with the
+ * number of bytes copied so far, the number of bytes to copy, and
+ * @p arg.  Use it to show progress, e.g., with progress().  The number
+ * to copy is the size @p src had when the copy started, so for a file
+ * that changes meanwhile the two may never meet.
+ *
+ * If @p cb returns non-zero the copy is cancelled.  What has been
+ * written to @p dst is left there, for the caller to remove or keep.
+ *
+ * @returns Same as copyfile(), see it for details.
+ *
+ * @exception ECANCELED if @p cb cancelled the copy, the result is -1.
+ * @ingroup file
+ */
+ssize_t copyfilecb(const char *src, const char *dst, int len, int opt, copyfile_cb_t cb, void *arg)
 {
 	char *buffer, *dest = (char *)dst;
 	int sym = (opt & LITE_FOPT_COPYFILE_SYM) != 0;
@@ -234,7 +269,7 @@ ssize_t copyfile(const char *src, const char *dst, int len, int opt)
 		goto close_exit;
 	}
 
-	size = do_copy(in, out, num, buffer, BUFSIZ);
+	size = do_copy(in, out, num, buffer, BUFSIZ, cb, arg);
 	if (size < 0)
 		saved_errno = errno;
 	else if (keep_mtim)

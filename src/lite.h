@@ -101,6 +101,9 @@ extern "C"
 
 /** @} */
 
+/** Progress callback for copyfilecb(), return non-zero to cancel the copy */
+typedef int (*copyfile_cb_t)(size_t done, size_t total, void *arg);
+
 typedef struct lfile lfile_t;		/**< Opqaue context struct for lfile APIs */
 typedef struct sdbuf sdbuf_t;		/**< Opqaue context struct for telnet APIs */
 
@@ -137,6 +140,7 @@ int     fputqw     (const char *str, FILE *fp);
 int     fremove    (const char *fmt, ...) __attribute__ ((format (printf, 1, 2)));
 FILE   *tempfile   (void);
 ssize_t copyfile   (const char *src, const char *dst, int len, int opt);
+ssize_t copyfilecb (const char *src, const char *dst, int len, int opt, copyfile_cb_t cb, void *arg);
 int     movefile   (const char *src, const char *dst);
 int     fcopyfile  (FILE *src, FILE *dst);
 ssize_t fsendfile  (FILE *src, FILE *dst, size_t len);

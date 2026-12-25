@@ -104,6 +104,13 @@ parse simple line based files.
   The APIs are 100% compatible if the value `1` was used to enable
   the symlink option.
 
+- `copyfilecb(src, dst, len, opt, cb, arg)`
+
+  Like `copyfile()`, but calls `cb(done, total, arg)` after every block
+  written, e.g., to show a progress bar.  If the callback returns
+  non-zero the copy is cancelled and the function fails with
+  `ECANCELED`.  What was written to `dst` is left for the caller.
+
 - `dirlen(path)`
 
   Length of the directory part of `path`, what precedes the last slash.

@@ -35,6 +35,7 @@ All notable changes to the project are documented in this file.
   - `chownr()`, change owner of a directory tree, like `chown -R`
   - `ttraw()`, `ttcooked()`, and `getkey()`, for full screen programs:
     raw mode, and decoding of arrow and function keys
+  - `copyfilecb()`, like `copyfile()` with a callback for progress
 - `initscr()` asks the kernel for the terminal size before it resorts to
   probing the terminal, so it is cheap to call again on `SIGWINCH`
 - Add `LITE_FOPT_RSYNC_LINKS` option to `rsync()`, recreates symlinks to

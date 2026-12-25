@@ -29,6 +29,7 @@ TESTS           =
 TESTS          += chomp
 TESTS          += chownr
 TESTS          += copyfile
+TESTS          += copyfilecb
 TESTS          += fcopyfile
 TESTS          += copyfile-symlink
 TESTS          += copyfile-same
