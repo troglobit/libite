@@ -71,6 +71,7 @@ extern "C"
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdint.h>    /* uint8_t, uint16_t, uint32_t, INT32_MAX, etc. */
+#include <stdlib.h>    /* reallocarray(), when the C library has it */
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/param.h> /* MAX(), isset(), setbit(), TRUE, FALSE, et consortes. :-) */
@@ -193,7 +194,9 @@ int     getgroup   (const char *group);
 int     pid_alive     (pid_t pid);
 char   *pid_getnm  (pid_t pid, char *name, size_t len);
 
+#if LITE_PROVIDES_REALLOCARRAY	/* See liteconf.h */
 void   *reallocarray(void *optr, size_t nmemb, size_t size);
+#endif
 
 void    progress       (int percent, int max_width);
 void    progress_simple(int percent);

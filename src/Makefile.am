@@ -11,8 +11,7 @@ libite_la_SOURCES     = chomp.c		copyfile.c			\
 			ifconfig.c	lfile.c				\
 			makepath.c	procval.c	progress.c	\
 			pidfile.c	pidfilefn.c	popenf.c	\
-			reallocarray.c	rsync.c				\
-			strlcpy.c 	strlcat.c 	strtonum.c	\
+			rsync.c						\
 			strdupa.h	strndupa.h	strnlen.h	\
 			strmatch.c	systemf.c	strtrim.c	\
 			telnet.c	tempfile.c	truncatef.c	\
@@ -30,11 +29,26 @@ if HAVE_FORK
 libite_la_SOURCES    += runbg.c systemv.c
 endif
 
+## Only what the C library lacks, see liteconf.h
+if !HAVE_STRLCPY
+libite_la_SOURCES    += strlcpy.c
+endif
+if !HAVE_STRLCAT
+libite_la_SOURCES    += strlcat.c
+endif
+if !HAVE_STRTONUM
+libite_la_SOURCES    += strtonum.c
+endif
+if !HAVE_REALLOCARRAY
+libite_la_SOURCES    += reallocarray.c
+endif
+
 
 ## Distribute these header files in the <libite/...> namespace
 pkgincludedir       = $(includedir)/libite
 pkginclude_HEADERS  = lite.h queue.h conio.h tree.h strlite.h strdupa.h	\
 		      strndupa.h strnlen.h
+nodist_pkginclude_HEADERS = liteconf.h
 
 pkgconfigdir        = $(libdir)/pkgconfig
 pkgconfig_DATA      = libite.pc

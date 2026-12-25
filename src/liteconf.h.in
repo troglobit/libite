@@ -1,0 +1,15 @@
+/* What this build of libite has, made by configure from liteconf.h.in */
+#ifndef LIBITE_CONF_H_
+#define LIBITE_CONF_H_
+
+/*
+ * Functions from *BSD that libite only has when the C library it was
+ * built for does not.  1: it is in libite and lite.h declares it,
+ * 0: it comes from the C library, see string.h and stdlib.h.
+ */
+#define LITE_PROVIDES_STRLCPY      @LITE_PROVIDES_STRLCPY@
+#define LITE_PROVIDES_STRLCAT      @LITE_PROVIDES_STRLCAT@
+#define LITE_PROVIDES_STRTONUM     @LITE_PROVIDES_STRTONUM@
+#define LITE_PROVIDES_REALLOCARRAY @LITE_PROVIDES_REALLOCARRAY@
+
+#endif /* LIBITE_CONF_H_ */

@@ -1,6 +1,6 @@
 # Ignore warnings about unused result, in e.g. write()
 AM_CFLAGS       = -W -Wall -Wextra -Wno-unused-result
-AM_CPPFLAGS     = -D_GNU_SOURCE
+AM_CPPFLAGS     = -D_GNU_SOURCE -I$(top_builddir)/src
 AM_LDFLAGS      = -L../src/ ../src/libite.la -static
 
 EXTRA_DIST      = check.h data/fexist/dir/.placeholder data/fexist/executable

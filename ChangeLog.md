@@ -55,6 +55,11 @@ All notable changes to the project are documented in this file.
   later, which left room for someone to swap a file in between.  With
   `LITE_FOPT_NOFOLLOW` that now also covers a destination that is a
   symlink to a directory
+- `strlcpy()`, `strlcat()`, `strtonum()`, and `reallocarray()` are only
+  built when the C library lacks them.  GLIBC has the first two since
+  v2.38 and the last since v2.26, so there `libite.so` no longer exports
+  them, programs get them from the C library instead.  The new header
+  `liteconf.h`, made by `configure`, tells which ones libite has
 - Document that `which()` and `whichp()` skip empty components in
   `PATH`, the current directory is only searched when listed, e.g., `.`
 

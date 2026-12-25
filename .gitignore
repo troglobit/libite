@@ -19,3 +19,4 @@ ar-lib
 autom4te.cache
 test-driver
 libite.pc
+liteconf.h

@@ -42,9 +42,11 @@ extern "C"
  */
 
 #include <stdint.h>    /* uint8_t, uint16_t, uint32_t, INT32_MAX, etc. */
+#include <stdlib.h>    /* strtonum(), when the C library has it */
 #include <string.h>
 #include <sys/param.h> /* MAX(), isset(), setbit(), TRUE, FALSE, et consortes. :-) */
 
+#include "liteconf.h"
 #include "strdupa.h"
 #include "strndupa.h"
 #include "strnlen.h"
@@ -71,13 +73,14 @@ extern "C"
 int     strnmatch  (const char *str, const char **list, size_t num);
 int     strmatch   (const char *str, const char **list);
 
-#ifndef strlcpy
+/* In libite only when the C library lacks them, see liteconf.h */
+#if LITE_PROVIDES_STRLCPY
 size_t  strlcpy    (char *dst, const char *src, size_t siz);
 #endif
-#ifndef strlcat
+#if LITE_PROVIDES_STRLCAT
 size_t  strlcat    (char *dst, const char *src, size_t siz);
 #endif
-#ifndef strtonum
+#if LITE_PROVIDES_STRTONUM
 long long strtonum (const char *numstr, long long minval, long long maxval, const char **errstrp);
 #endif
 

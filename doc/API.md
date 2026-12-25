@@ -589,18 +589,27 @@ Trim, match, convert, and safely copy strings.
 
 - `strlcpy(dst, src, len)`
 
-  From *BSD, missing on Linux.
+  From *BSD.  Most C libraries have it these days, GLIBC since v2.38.
+  It is only in libite when the C library does not have it.
   http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man3/strlcpy.3
 
 - `strlcat(dst, src, len)`
 
-  From *BSD, missing on Linux.
+  From *BSD.  Most C libraries have it these days, GLIBC since v2.38.
+  It is only in libite when the C library does not have it.
   http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man3/strlcat.3
 
 - `strtonum()`
 
-  From *BSD, missing on Linux.
+  From *BSD, missing in GLIBC.  Like the two above it is only in libite
+  when the C library does not have it.
   http://www.openbsd.org/cgi-bin/man.cgi/OpenBSD-current/man3/strtonum.3
+
+  Which of these a build of libite has is in `<libite/liteconf.h>`,
+  e.g., `LITE_PROVIDES_STRLCPY` is 1 when `strlcpy()` is in libite and
+  0 when it comes from the C library.  `lite.h` and `strlite.h` declare
+  the ones in libite and include `string.h` and `stdlib.h` for the rest,
+  so there is nothing to change in a program that uses them.
 
 
 Processes
@@ -826,7 +835,8 @@ tree macros.
 
 - `reallocarray(ptr, nmemb, size)`
 
-  From *BSD, missing on Linux.
+  From *BSD, in GLIBC since v2.26.  Only in libite when the C library
+  does not have it, see `strtonum()` for details.
   http://man.openbsd.org/OpenBSD-current/man3/reallocarray.3
 
 - `sys/queue.h` API

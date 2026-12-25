@@ -5,7 +5,7 @@ AM_SILENT_RULES([yes])
 
 AC_CONFIG_SRCDIR(src/lite.h)
 AC_CONFIG_HEADERS(config.h)
-AC_CONFIG_FILES([Makefile doc/Makefile doc/Doxyfile example/Makefile src/Makefile src/libite.pc test/Makefile])
+AC_CONFIG_FILES([Makefile doc/Makefile doc/Doxyfile example/Makefile src/Makefile src/libite.pc src/liteconf.h test/Makefile])
 AC_CONFIG_MACRO_DIR([m4])
 
 AC_PROG_CC
@@ -15,6 +15,20 @@ LT_INIT
 
 # No fork() on systems without an MMU, e.g., uClibc on ARMv7-M
 AC_CHECK_FUNCS([fork])
+
+# From *BSD, and these days in most C libraries.  We only build our own
+# when the C library lacks them, and liteconf.h tells lite.h which.  The
+# check is a link test, so it works when cross-compiling.  To override,
+# e.g., ./configure ac_cv_func_strlcpy=no
+AC_CHECK_FUNCS([strlcpy strlcat strtonum reallocarray])
+AS_IF([test "x$ac_cv_func_strlcpy"      = "xyes"], [LITE_PROVIDES_STRLCPY=0],      [LITE_PROVIDES_STRLCPY=1])
+AS_IF([test "x$ac_cv_func_strlcat"      = "xyes"], [LITE_PROVIDES_STRLCAT=0],      [LITE_PROVIDES_STRLCAT=1])
+AS_IF([test "x$ac_cv_func_strtonum"     = "xyes"], [LITE_PROVIDES_STRTONUM=0],     [LITE_PROVIDES_STRTONUM=1])
+AS_IF([test "x$ac_cv_func_reallocarray" = "xyes"], [LITE_PROVIDES_REALLOCARRAY=0], [LITE_PROVIDES_REALLOCARRAY=1])
+AC_SUBST([LITE_PROVIDES_STRLCPY])
+AC_SUBST([LITE_PROVIDES_STRLCAT])
+AC_SUBST([LITE_PROVIDES_STRTONUM])
+AC_SUBST([LITE_PROVIDES_REALLOCARRAY])
 
 # Check for Doxygen and enable its features.
 # For details, see m4/ax_prog_doxygen.m4 and
@@ -39,5 +53,9 @@ AM_CONDITIONAL([ENABLE_DOXYGEN], [test "x${DX_FLAG_doc}"  = x1])
 AM_CONDITIONAL([ENABLE_HTML],    [test "x${DX_FLAG_html}" = x1])
 AM_CONDITIONAL([COMPAT_SYMLINK], [test "x$with_symlink"  != "xno"])
 AM_CONDITIONAL([HAVE_FORK],      [test "x$ac_cv_func_fork" = "xyes"])
+AM_CONDITIONAL([HAVE_STRLCPY],      [test "x$ac_cv_func_strlcpy"      = "xyes"])
+AM_CONDITIONAL([HAVE_STRLCAT],      [test "x$ac_cv_func_strlcat"      = "xyes"])
+AM_CONDITIONAL([HAVE_STRTONUM],     [test "x$ac_cv_func_strtonum"     = "xyes"])
+AM_CONDITIONAL([HAVE_REALLOCARRAY], [test "x$ac_cv_func_reallocarray" = "xyes"])
 
 AC_OUTPUT
