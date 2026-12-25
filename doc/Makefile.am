@@ -1,5 +1,5 @@
 dist_doc_DATA  = API.md
-EXTRA_DIST     = API.md Doxyfile.in
+EXTRA_DIST     = API.md Doxyfile.in libite.css
 DISTCLEANFILES = libite.tag
 
 if ENABLE_HTML
