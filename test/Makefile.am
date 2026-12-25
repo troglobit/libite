@@ -33,6 +33,7 @@ TESTS          += pidfile
 TESTS          += printhdr
 TESTS          += procval
 TESTS          += progress
+TESTS          += rmrf
 TESTS          += rsync
 TESTS          += str
 TESTS          += strmatch

@@ -115,6 +115,8 @@ int     fexistf    (const char *fmt, ...) __attribute__ ((format (printf, 1, 2))
 int     fisdir     (const char *path);
 const char *basenm (const char *path);
 int     paste      (char *buf, size_t len, const char *dir, const char *file);
+int     rmrf       (const char *path);
+int     rmcontents (const char *path);
 
 FILE   *vfopenf    (const char *mode, const char *fmt, va_list ap);
 FILE   *fopenf     (const char *mode, const char *fmt, ...) __attribute__ ((format (printf, 2, 3)));

@@ -184,6 +184,25 @@ parse simple line based files.
   > bytes, so compare the result with `len`.  End of file is a short
   > count with `errno` unchanged, not an error.
 
+- `rmrf(path)`, `rmcontents(path)`
+
+  Remove a file or directory recursively, like `rm -rf`.  Symlinks are
+  removed, never followed, and a missing `path` is not an error.
+  `rmcontents()` empties a directory but keeps the directory itself.
+
+  If something cannot be removed, e.g., a mount point, the rest is still
+  removed and the first error is returned.
+
+  > **Note:** in Finit and Infix these always returned 0 and logged any
+  > failure, except `EBUSY` which was ignored.  Now nothing is logged
+  > and any failure, also `EBUSY`, gives -1 with `errno` set.  A `NULL`
+  > path is an error, `EINVAL`.
+  >
+  > `rmrf()` did nothing unless `path` was a directory, or a symlink to
+  > one, now it also removes a file and any symlink.  `rmcontents()` did
+  > nothing for a file or a symlink to a directory, now that is an
+  > error.
+
 - `rsync(src, dst, opt, *filter())`
 
   Very simple `rsync()` to copy files and directories recursively.  It
