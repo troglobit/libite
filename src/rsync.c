@@ -40,6 +40,7 @@ static int failed(int *err);
 static char *join(const char *dir, const char *name);
 static char *mdir(char *dir, char *name, struct stat *st, int opt);
 static int prune(char *dst, char **new_files, int new_num);
+static int islink(const char *path);
 static int set_mtime(char *fn, struct stat *st);
 
 
@@ -48,7 +49,8 @@ static int set_mtime(char *fn, struct stat *st);
  * @param src     Source directory
  * @param dst     Destination directory
  * @param opt     An option mask of ::LITE_FOPT_RSYNC_DELETE, ::LITE_FOPT_KEEP_MTIME,
- *                ::LITE_FOPT_RSYNC_LINKS, ::LITE_FOPT_NOSUID
+ *                ::LITE_FOPT_RSYNC_LINKS, ::LITE_FOPT_RSYNC_DIRLINKS,
+ *                ::LITE_FOPT_NOSUID
  * @param filter  Optional filtering function for source directory.
  *
  * This is a miniature implementation of the famous rsync for local use
@@ -64,13 +66,17 @@ static int set_mtime(char *fn, struct stat *st);
  * %LITE_FOPT_RSYNC_DELETE: Prune files from @p dst that no longer exist in @p src.
  * %LITE_FOPT_KEEP_MTIME:   Preserve modification time
  * %LITE_FOPT_RSYNC_LINKS:  Recreate symlinks to files in @p dst
+ * %LITE_FOPT_RSYNC_DIRLINKS: Recreate symlinks to directories too
  * %LITE_FOPT_NOSUID:       Clear set-user-ID and set-group-ID bits on files
  *
  * Symlinks in @p src are followed by default, so @p dst gets a copy of
  * what they point to.  With ::LITE_FOPT_RSYNC_LINKS a symlink to a file,
  * or a dangling symlink, is recreated in @p dst with the same target
  * text, replacing any file or symlink already there.  Symlinks to
- * directories in @p src are always followed.
+ * directories in @p src are still followed, and what they point to is
+ * copied, which may be a lot, or even the tree being copied.  Add
+ * ::LITE_FOPT_RSYNC_DIRLINKS to have them recreated as well.  It does
+ * nothing on its own, and @p src itself is always followed.
  *
  * With ::LITE_FOPT_RSYNC_LINKS a symlink in @p dst is never followed.
  * If one sits where a file or directory from @p src goes, it is removed
@@ -88,6 +94,7 @@ int rsync(char *src, char *dst, int opt, int (*filter)(const char *file))
 {
 	int delete = (opt & LITE_FOPT_RSYNC_DELETE) != 0;
 	int keep_mtim = (opt & LITE_FOPT_KEEP_MTIME);
+	int links = LITE_FOPT_RSYNC_LINKS | LITE_FOPT_RSYNC_DIRLINKS;
 	int i = 0, num = 0, result = 0, err = 0;
 	char *dest = NULL;	/* Set when @src itself is copied */
 	char **files;		/* Array of file names. */
@@ -135,8 +142,8 @@ int rsync(char *src, char *dst, int opt, int (*filter)(const char *file))
 			continue;
 		}
 
-		/* Recursively copy sub-directries */
-		if (fisdir(source)) {
+		/* Recursively copy sub-directries, unless it is a link to keep */
+		if (fisdir(source) && !((opt & links) == links && islink(source))) {
 			char *subdir = join(source, "");
 			char *dst2 = NULL;
 			struct stat sb;

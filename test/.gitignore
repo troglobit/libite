@@ -41,6 +41,7 @@
 /readn
 /rmrf
 /rsync
+/rsync-dirlinks
 /rsync-long
 /runbg
 /str

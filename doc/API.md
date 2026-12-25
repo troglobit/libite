@@ -357,11 +357,13 @@ parse simple line based files.
   - `LITE_FOPT_KEEP_MTIME   (0x02)`
   - `LITE_FOPT_RSYNC_LINKS  (0x04)`
   - `LITE_FOPT_NOSUID       (0x08)`, for the files, see `copyfile()`
+  - `LITE_FOPT_RSYNC_DIRLINKS (0x20)`
   
   Symlinks in the source tree are followed by default, the destination
   gets a copy of what they point to.  With `LITE_FOPT_RSYNC_LINKS` a
   symlink to a file, or a dangling symlink, is recreated in the
-  destination instead.  Symlinks to directories are always followed.
+  destination instead.  Symlinks to directories are still followed,
+  add `LITE_FOPT_RSYNC_DIRLINKS` to have them recreated as well.
 
   With `LITE_FOPT_RSYNC_LINKS` a symlink in the destination is never
   followed.  If one sits where a file or directory from the source

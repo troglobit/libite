@@ -47,6 +47,9 @@ All notable changes to the project are documented in this file.
   still the mode of the source, which for root includes them
 - Add `LITE_FOPT_NOFOLLOW` option to `copyfile()`, fails with `ELOOP`
   instead of writing through a symlink at the destination
+- Add `LITE_FOPT_RSYNC_DIRLINKS` option to `rsync()`, for use with
+  `LITE_FOPT_RSYNC_LINKS`, recreates symlinks to directories too instead
+  of copying what they point to
 - Document that `which()` and `whichp()` skip empty components in
   `PATH`, the current directory is only searched when listed, e.g., `.`
 
