@@ -99,6 +99,9 @@ proggy_LDADD  = $(lite_LIBS)
 
 > API Documentation: https://troglobit.github.io/libite/
 
+For a longer example, see [example/lc.c](example/lc.c), a small two-pane
+file manager.  It is built with the library, try `./example/lc`.
+
 
 Build & Install
 ---------------

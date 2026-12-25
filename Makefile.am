@@ -1,5 +1,5 @@
 ACLOCAL_AMFLAGS     = -I m4
-SUBDIRS             = src test
+SUBDIRS             = src test example
 doc_DATA            = README.md LICENSE ChangeLog.md
 EXTRA_DIST          = README.md LICENSE ChangeLog.md
 

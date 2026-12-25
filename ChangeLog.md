@@ -38,6 +38,8 @@ All notable changes to the project are documented in this file.
   - `copyfilecb()`, like `copyfile()` with a callback for progress
 - `initscr()` asks the kernel for the terminal size before it resorts to
   probing the terminal, so it is cheap to call again on `SIGWINCH`
+- Add example, `example/lc.c`, a small two-pane file manager built on
+  the library.  It is built with the library, but not installed
 - Add `LITE_FOPT_RSYNC_LINKS` option to `rsync()`, recreates symlinks to
   files in the destination instead of copying what they point to
 - Add `LITE_FOPT_NOSUID` option to `copyfile()` and `rsync()`, clears
