@@ -20,6 +20,7 @@
 /fputq
 /fsendfile
 /fslurp
+/getkey
 /getuser
 /ismnt
 /istrue

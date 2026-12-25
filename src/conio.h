@@ -101,7 +101,29 @@ extern "C"
 /** Set text background */
 #define textbackground(color) __set_gm(RESETATTR, color, 40)
 
+/** Keys returned by getkey(), other keys are the byte they send */
+enum {
+	K_ESC     = 27,			/**< Escape */
+	K_UP      = 0x100,		/**< Arrow up */
+	K_DOWN,				/**< Arrow down */
+	K_RIGHT,			/**< Arrow right */
+	K_LEFT,				/**< Arrow left */
+	K_HOME,				/**< Home */
+	K_END,				/**< End */
+	K_PGUP,				/**< Page up */
+	K_PGDN,				/**< Page down */
+	K_INS,				/**< Insert */
+	K_DEL,				/**< Delete */
+	K_F1,				/**< Function keys, to K_F12 */
+	K_F2, K_F3, K_F4, K_F5, K_F6, K_F7, K_F8, K_F9, K_F10, K_F11, K_F12,
+	K_INTR,				/**< A signal arrived, no key */
+	K_UNKNOWN,			/**< Escape sequence not recognized */
+};
+
 void initscr(int *row, int *col);
+int  ttraw(void);
+int  ttcooked(void);
+int  getkey(void);
 
 /**
  * Print table heading, with optional leading newline.

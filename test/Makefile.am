@@ -38,6 +38,7 @@ TESTS          += fdperm
 TESTS          += fexist
 TESTS          += fgetkey
 TESTS          += fisdir
+TESTS          += getkey
 TESTS          += getuser
 TESTS          += ismnt
 TESTS          += istrue

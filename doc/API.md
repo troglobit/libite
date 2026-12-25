@@ -684,6 +684,18 @@ Terminal
 
 Keys, screen size, progress bars, and yes-or-no prompts.
 
+- `getkey()`
+
+  Read a key from the terminal.  The escape sequences for arrow keys,
+  function keys and so on are returned as one key: `K_UP`, `K_DOWN`,
+  `K_LEFT`, `K_RIGHT`, `K_HOME`, `K_END`, `K_PGUP`, `K_PGDN`, `K_INS`,
+  `K_DEL`, and `K_F1` to `K_F12`, from `conio.h`.  Other keys are the
+  byte they send.  Returns `K_UNKNOWN` for a sequence it does not know,
+  `K_INTR` when a signal arrives instead of a key, e.g., `SIGWINCH`, and
+  `EOF` at end of file.
+
+  The terminal should be in raw mode, see `ttraw()`.
+
 - `initscr(row, col)`
 
   Get the size of the terminal.  Asks the kernel first, and falls back
@@ -707,6 +719,17 @@ Keys, screen size, progress bars, and yes-or-no prompts.
   > `factory`, it returns `int`, with `EOF` on error and end of file.
   > The one in `bin` returned `char`, with -1 for both.  Both failed
   > when stdin was not a terminal, this one reads from it anyway.
+
+- `ttraw()`, `ttcooked()`
+
+  Set the terminal in raw mode, where every key is available as it is
+  pressed, without echo, and Ctrl-C is a key like any other.  Use with
+  `getkey()` for a full screen program.  `ttcooked()` restores the mode
+  the terminal had.
+
+  > **Note:** like in Finit these return 0 or non-zero, but nothing is
+  > printed on error.  Raw mode here also turns off signals from the
+  > keyboard, `ISIG`, which Finit left on.
 
 - `yorn(fmt, ...)`
 
