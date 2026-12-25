@@ -17,6 +17,7 @@
 /fputq
 /fsendfile
 /fslurp
+/getuser
 /ismnt
 /istrue
 /lfile

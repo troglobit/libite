@@ -20,7 +20,7 @@ libite_la_SOURCES     = chomp.c		copyfile.c			\
 			fgetkey.c	fslurp.c	path.c		\
 			readn.c		rmrf.c		fdperm.c	\
 			fopenp.c	fputq.c		ismnt.c		\
-			pid.c		istrue.c			\
+			pid.c		istrue.c	getuser.c	\
 			lite.h		strlite.h			\
 			queue.h		tree.h
 

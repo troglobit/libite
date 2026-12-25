@@ -490,6 +490,19 @@ Processes
 
 PID files and running other programs.
 
+- `getuser(username, home)`, `getgroup(group)`
+
+  Look up the UID of a user, or the GID of a group.  A `NULL` or empty
+  name is the superuser, or its group.  Returns -1 if the name does not
+  exist.  If `home` is not `NULL` it is set to the home directory of
+  the user, in static storage that the next call overwrites.
+
+  > **Note:** Finit built with `--enable-static` read `/etc/passwd` and
+  > `/etc/group` directly instead of calling the C library, and set
+  > `home` to `/`.  That variant is not here.  Infix has a static
+  > `getuser(void)` in `bin/copy.c`, which must be renamed or it will
+  > not compile with this prototype in `lite.h`.
+
 - `pid_alive(pid)`, `pid_getnm(pid, name, len)`
 
   Check if a process is running, and get its name, from `/proc`.  With
