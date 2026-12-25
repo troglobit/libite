@@ -52,6 +52,16 @@ parse simple line based files.
 
   Mysteriously missing from GLIBC
 
+- `basenm(path)`
+
+  Like `basename()`, but never modifies its argument.  Returns a pointer
+  to what follows the last slash in `path`, which is the empty string
+  if `path` ends with a slash.
+
+  > **Note:** the copies in Infix returned `NULL` for a path ending
+  > with a slash.  Finit's version crashed on a `NULL` path, here the
+  > result is `NULL`.
+
 - `copyfile(src, dst, len, opt)`
 
   Like the shell `cp(1)` and `dd(1),`, can also copy symlinks and
@@ -149,6 +159,16 @@ parse simple line based files.
   Like `copyfile()`, but renames `src` to `dst`, or recreates symlink
   with the `dst` name.  On successful operation the source is removed
   and the function returns POSIX OK (0).
+
+- `paste(buf, len, dir, file)`
+
+  Join a directory and a file name with exactly one slash between them,
+  whether or not `dir` ends with a slash or `file` starts with one.
+  Returns the length of the full path, like `snprintf()`.
+
+  > **Note:** in Finit a `dir` ending with a slash and a `file` starting
+  > with one gave two slashes.  Now it is one, and the length returned
+  > is one less.
 
 - `rsync(src, dst, opt, *filter())`
 

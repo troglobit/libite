@@ -13,6 +13,7 @@
 /fsendfile
 /lfile
 /makepath
+/path
 /pidfile
 /printhdr
 /procval

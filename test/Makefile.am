@@ -28,6 +28,7 @@ TESTS          += fopenf
 TESTS          += fsendfile
 TESTS          += lfile
 TESTS          += makepath
+TESTS          += path
 TESTS          += pidfile
 TESTS          += printhdr
 TESTS          += procval
