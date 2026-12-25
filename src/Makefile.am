@@ -19,6 +19,7 @@ libite_la_SOURCES     = chomp.c		copyfile.c			\
 			touchf.c	yorn.c		which.c		\
 			fgetkey.c	fslurp.c	path.c		\
 			readn.c		rmrf.c		fdperm.c	\
+			fopenp.c					\
 			lite.h		strlite.h			\
 			queue.h		tree.h
 

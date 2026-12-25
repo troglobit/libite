@@ -13,6 +13,7 @@
 /fgetkey
 /fisdir
 /fopenf
+/fopenp
 /fsendfile
 /fslurp
 /lfile

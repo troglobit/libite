@@ -123,6 +123,8 @@ int     dirperm    (const char *path, mode_t mode, uid_t uid, gid_t gid);
 
 FILE   *vfopenf    (const char *mode, const char *fmt, va_list ap);
 FILE   *fopenf     (const char *mode, const char *fmt, ...) __attribute__ ((format (printf, 2, 3)));
+FILE   *fopenp     (const char *path, mode_t mode, const char *group);
+FILE   *fopenfp    (mode_t mode, const char *group, const char *fmt, ...) __attribute__ ((format (printf, 3, 4)));
 int     fremove    (const char *fmt, ...) __attribute__ ((format (printf, 1, 2)));
 FILE   *tempfile   (void);
 ssize_t copyfile   (const char *src, const char *dst, int len, int opt);

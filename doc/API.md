@@ -116,6 +116,21 @@ parse simple line based files.
   
   > **Notice:** the swapped order of `pathname` and `mode`!
 
+- `fopenp(path, mode, group)`, `fopenfp(mode, group, fmt, ...)`
+
+  Open a file for writing, like `fopen()` with mode `"w"`, and give it
+  the `mode` and `group` asked for, whatever the umask.  For a daemon
+  with a restrictive umask that writes a file someone else must read.
+  The `group` may be `NULL`.  Fails without touching the file if the
+  group does not exist.  If the mode or group cannot be set, the file is
+  left empty.
+
+  > **Note:** in Infix an unknown group was logged and the file created
+  > anyway, owned by group root.  A failure to set the mode or group
+  > was also only logged.  Both are now errors, `NULL` is returned and
+  > nothing is logged.  The owner was forced to root, now it is left
+  > alone, and so is the group when `group` is `NULL`.
+
 - `fremove(fmt, ...)`
 
   Like `remove()`, but takes a formatted string as argument.  This

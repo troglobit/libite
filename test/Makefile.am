@@ -36,6 +36,7 @@ TESTS          += fexist
 TESTS          += fgetkey
 TESTS          += fisdir
 TESTS          += fopenf
+TESTS          += fopenp
 TESTS          += fsendfile
 TESTS          += fslurp
 TESTS          += lfile
