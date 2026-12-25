@@ -17,6 +17,7 @@
 /fputq
 /fsendfile
 /fslurp
+/ismnt
 /lfile
 /makepath
 /path

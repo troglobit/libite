@@ -114,6 +114,8 @@ char   *fparseln   (FILE *, size_t *, size_t *, const char[3], int);
 int     fexist     (const char *file);
 int     fexistf    (const char *fmt, ...) __attribute__ ((format (printf, 1, 2)));;
 int     fisdir     (const char *path);
+int     ismnt      (const char *file, const char *dir, const char *opt);
+int     fismnt     (const char *dir);
 const char *basenm (const char *path);
 int     paste      (char *buf, size_t len, const char *dir, const char *file);
 int     rmrf       (const char *path);

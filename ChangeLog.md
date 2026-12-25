@@ -22,6 +22,7 @@ All notable changes to the project are documented in this file.
     mode and group
   - `fputq()`, `fputsq()`, and `fputqw()`, write a string quoted for a
     configuration file or for the shell
+  - `ismnt()` and `fismnt()`, check if a directory is a mount point
 - Add `LITE_FOPT_RSYNC_LINKS` option to `rsync()`, recreates symlinks to
   files in the destination instead of copying what they point to
 - Document that `which()` and `whichp()` skip empty components in

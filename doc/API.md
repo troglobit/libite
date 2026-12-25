@@ -107,6 +107,17 @@ parse simple line based files.
 
   Check for the existence of a directory, returns True(1) or False(0).
 
+- `fismnt(dir)`, `ismnt(file, dir, opt)`
+
+  Check if `dir` is a mount point.  `fismnt()` looks in `/proc/mounts`,
+  `ismnt()` in any `file` in `fstab` format, and can also check that the
+  entry has a mount option, e.g., `"rw"`.
+
+  > **Note:** in Finit the first entry for `dir` was used, now it is the
+  > last one, which in `/proc/mounts` is the mount in effect.  Options
+  > are matched with `hasmntopt()`, so `"errors"` matches the option
+  > `errors=remount-ro`.  The arguments are `const`.
+
 - `fopenf(mode, fmt, ...)` and `vfopenf(mode, fmt, ap)`
 
   Like `fopen()`, but takes a formatted string as argument.  This
