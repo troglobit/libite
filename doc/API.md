@@ -170,6 +170,20 @@ parse simple line based files.
   > with one gave two slashes.  Now it is one, and the length returned
   > is one less.
 
+- `readn(fd, buf, len)`, `writen(fd, buf, len)`
+
+  Read or write exactly `len` bytes.  Plain `read()` and `write()` may
+  transfer less on a pipe or socket, and fail with `EINTR` when a signal
+  arrives.  These keep going until done.  `readn()` returns less than
+  `len` only at end of file.
+
+  > **Note:** these replace `__io_read_full()` and `__io_write_all()`
+  > in Finit, and `yangerd_read_all()` and `yangerd_write_all()` in
+  > Infix.  Those returned 0 on success, and -1 at end of file, in
+  > Infix with `errno` set to `ECONNRESET`.  These return the number of
+  > bytes, so compare the result with `len`.  End of file is a short
+  > count with `errno` unchanged, not an error.
+
 - `rsync(src, dst, opt, *filter())`
 
   Very simple `rsync()` to copy files and directories recursively.  It

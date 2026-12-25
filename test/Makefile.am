@@ -43,6 +43,7 @@ TESTS          += which
 
 ## Need fork()
 if HAVE_FORK
+TESTS          += readn
 TESTS          += runbg
 TESTS          += yorn
 endif
