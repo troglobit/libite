@@ -53,6 +53,9 @@ static int         active;		/* Pane with the cursor */
 static int         rows, cols;		/* Size of the screen */
 static char        message[256];	/* Shown once, on the status line */
 static char        command[256];	/* The command line */
+static size_t      cursor;		/* Where in it the cursor is */
+static char       *history[32];		/* Commands run, the latest last */
+static int         recalled;		/* The one shown, or the number of them */
 static volatile sig_atomic_t resized;	/* Set by SIGWINCH */
 static int         hidden = 1;		/* Show files starting with a dot */
 static int         order;		/* What to sort the files by */
@@ -299,6 +302,18 @@ static void draw_bar(int open)
 	textattr(RESETATTR);
 }
 
+/* Show a line of text from column @x to the end of the line, cursor in sight */
+static void field(const char *buf, size_t pos, int x, int y)
+{
+	int width = max(1, cols - x);
+	int skip = max(0, (int)pos - width + 1);
+
+	gotoxy(x, y);
+	printf("%.*s", width, &buf[skip]);
+	clreol();
+	gotoxy(x + (int)pos - skip, y);
+}
+
 static void draw(void)
 {
 	const char *keys[] = { "Help", "Menu", "View", "Edit", "Copy", "Move", "Mkdir", "Delete", "PullDn", "Quit" };
@@ -347,9 +362,10 @@ static void draw(void)
 	/* The command line, where the cursor is, with the end of a long one */
 	gotoxy(1, rows - 1);
 	dir = basenm(p->cwd);
-	put(dir, min((int)strlen(dir), cols / 3));
-	printf("> %s", &command[max(0, (int)strlen(command) - cols / 2)]);
-	clreol();
+	width = min((int)strlen(dir), cols / 3);
+	put(dir, width);
+	fputs("> ", stdout);
+	field(command, cursor, width + 3, rows - 1);
 	showcursor();
 
 	fflush(stdout);
@@ -375,7 +391,8 @@ static void help(void)
 		"  Ctrl-R         Read the directories again",
 		"",
 		"Type a command and press Enter to run it in the directory of the",
-		"active pane, cd changes the directory.  Ctrl-U clears the line.",
+		"active pane, cd changes the directory.  Left, right, and the usual",
+		"Ctrl-A, E, K, U edit it.  Ctrl-P and Ctrl-N go through the history.",
 		"",
 		"Escape and then a digit is the same as a function key, 0 for F10.",
 		"Escape also cancels a copy, a menu, and a question.",
@@ -525,23 +542,54 @@ static int confirm(const char *fmt, ...)
 	return key == 'y' || key == 'Y';
 }
 
-/* A key for a line of text.  Returns non-zero if the key was for the line */
-static int edit(char *buf, size_t len, int key)
+/*
+ * A key for a line of text, with the cursor at @pos.  Returns non-zero
+ * if the key was for the line.
+ */
+static int edit(char *buf, size_t len, size_t *pos, int key)
 {
-	size_t pos = strlen(buf);
+	size_t end = strlen(buf);
 
-	if (key == 127 || key == '\b') {
-		if (pos > 0)
-			buf[pos - 1] = 0;
-	} else if (key == CTRL('u')) {
+	switch (key) {
+	case K_LEFT: case CTRL('b'):
+		if (*pos > 0)
+			(*pos)--;
+		break;
+	case K_RIGHT: case CTRL('f'):
+		if (*pos < end)
+			(*pos)++;
+		break;
+	case CTRL('a'):
+		*pos = 0;
+		break;
+	case CTRL('e'):
+		*pos = end;
+		break;
+	case 127: case '\b':
+		if (*pos == 0)
+			break;
+		(*pos)--;
+		/* fallthrough */
+	case K_DEL: case CTRL('d'):
+		if (*pos < end)
+			memmove(&buf[*pos], &buf[*pos + 1], end - *pos);
+		break;
+	case CTRL('k'):
+		buf[*pos] = 0;
+		break;
+	case CTRL('u'):
 		buf[0] = 0;
-	} else if (key >= ' ' && key < 127) {
-		if (pos + 1 < len) {
-			buf[pos++] = key;
-			buf[pos]   = 0;
+		*pos   = 0;
+		break;
+	default:
+		if (key < ' ' || key > 126)
+			return 0;
+
+		if (end + 1 < len) {
+			memmove(&buf[*pos + 1], &buf[*pos], end - *pos + 1);
+			buf[(*pos)++] = key;
 		}
-	} else {
-		return 0;
+		break;
 	}
 
 	return 1;
@@ -550,19 +598,53 @@ static int edit(char *buf, size_t len, int key)
 /* Read a line on the status line, non-zero if the user gave up */
 static int prompt(const char *question, char *buf, size_t len)
 {
+	size_t pos = 0;
 	int key;
 
 	buf[0] = 0;
 	do {
 		gotoxy(1, STATUS);
-		printf("%s: %s", question, buf);
-		clreol();
+		printf("%s: ", question);
+		field(buf, pos, strlen(question) + 3, STATUS);
 		fflush(stdout);
 
 		key = getkey();
-	} while (key == K_INTR || edit(buf, len, key));
+	} while (key == K_INTR || edit(buf, len, &pos, key));
 
 	return key != ENTER || !buf[0];
+}
+
+/* Remember a command, unless it is the one before it again */
+static void remember(const char *cmd)
+{
+	int num = 0;
+
+	while (num < (int)NELEMS(history) && history[num])
+		num++;
+
+	if (!num || strcmp(history[num - 1], cmd)) {
+		if (num == NELEMS(history)) {
+			free(history[0]);
+			memmove(&history[0], &history[1], --num * sizeof(history[0]));
+		}
+		history[num++] = strdup(cmd);
+		if (num < (int)NELEMS(history))
+			history[num] = NULL;
+	}
+	recalled = num;
+}
+
+/* An older command on the command line, or a newer.  After the last, none */
+static void recall(int step)
+{
+	int num = 0;
+
+	while (num < (int)NELEMS(history) && history[num])
+		num++;
+
+	recalled = max(0, min(recalled + step, num));
+	strlcpy(command, recalled < num ? history[recalled] : "", sizeof(command));
+	cursor = strlen(command);
 }
 
 /* Run a program on a file, on a terminal in its normal mode */
@@ -611,6 +693,9 @@ static void execute(struct pane *p)
 	char *cmd = strtrim(command);
 	char path[PATH_MAX];
 
+	if (cmd[0])
+		remember(cmd);
+
 	if (!strncmp(cmd, "cd", 2) && (!cmd[2] || cmd[2] == ' ')) {
 		char *dir = strtrim(&cmd[2]);
 
@@ -628,6 +713,7 @@ static void execute(struct pane *p)
 	}
 
 	command[0] = 0;
+	cursor = 0;
 }
 
 /*
@@ -861,7 +947,7 @@ static void resize(int signo)
 	resized = 1;	/* Also interrupts getkey(), so it is seen right away */
 }
 
-/* Escape and a digit is a function key, for terminals that keep them */
+/* Escape and a digit is a function key, for terminals that keep those */
 static int escape(void)
 {
 	int key;
@@ -874,6 +960,8 @@ static int escape(void)
 		return K_F1 + key - '1';
 	if (key == '0')
 		return K_F10;
+	if (key == 'p' || key == 'n')
+		return CTRL(key);	/* Alt-P and Alt-N, as in mc */
 
 	return 0;
 }
@@ -974,12 +1062,18 @@ int main(int argc, char *argv[])
 		case CMD_SORT:
 			order = (order + 1) % NELEMS(orders);
 			break;
+		case CTRL('p'):
+			recall(-1);
+			continue;
+		case CTRL('n'):
+			recall(1);
+			continue;
 		case CTRL('r'):
 			break;
 		case K_F10: case EOF:
 			return 0;
 		default:
-			edit(command, sizeof(command), key);
+			edit(command, sizeof(command), &cursor, key);
 			continue;
 		}
 
