@@ -5,6 +5,7 @@
 /chomp
 /chownr
 /copyfile
+/copyfile-nosuid
 /copyfile-same
 /copyfilecb
 /data.stamp

@@ -48,7 +48,7 @@ static int set_mtime(char *fn, struct stat *st);
  * @param src     Source directory
  * @param dst     Destination directory
  * @param opt     An option mask of ::LITE_FOPT_RSYNC_DELETE, ::LITE_FOPT_KEEP_MTIME,
- *                ::LITE_FOPT_RSYNC_LINKS
+ *                ::LITE_FOPT_RSYNC_LINKS, ::LITE_FOPT_NOSUID
  * @param filter  Optional filtering function for source directory.
  *
  * This is a miniature implementation of the famous rsync for local use
@@ -64,6 +64,7 @@ static int set_mtime(char *fn, struct stat *st);
  * %LITE_FOPT_RSYNC_DELETE: Prune files from @p dst that no longer exist in @p src.
  * %LITE_FOPT_KEEP_MTIME:   Preserve modification time
  * %LITE_FOPT_RSYNC_LINKS:  Recreate symlinks to files in @p dst
+ * %LITE_FOPT_NOSUID:       Clear set-user-ID and set-group-ID bits on files
  *
  * Symlinks in @p src are followed by default, so @p dst gets a copy of
  * what they point to.  With ::LITE_FOPT_RSYNC_LINKS a symlink to a file,
@@ -195,7 +196,7 @@ static int copy(char *src, char *dst, int opt)
 {
 	char *dest = NULL, *temp = NULL, *file = NULL;
 	int result = 1, saved_errno, made_temp = 0;
-	int copt = opt & LITE_FOPT_KEEP_MTIME;
+	int copt = opt & (LITE_FOPT_KEEP_MTIME | LITE_FOPT_NOSUID);
 
 	if (!(opt & LITE_FOPT_RSYNC_LINKS)) {
 		copyfile(src, dst, 0, copt);

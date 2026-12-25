@@ -33,6 +33,7 @@ TESTS          += copyfilecb
 TESTS          += fcopyfile
 TESTS          += copyfile-symlink
 TESTS          += copyfile-same
+TESTS          += copyfile-nosuid
 TESTS          += dir
 TESTS          += dirempty
 TESTS          += fdperm
@@ -80,4 +81,5 @@ endif
 check_PROGRAMS  = $(TESTS)
 copyfile_symlink_SOURCES = copyfile-symlink.c
 copyfile_same_SOURCES    = copyfile-same.c
+copyfile_nosuid_SOURCES  = copyfile-nosuid.c
 rsync_long_SOURCES       = rsync-long.c

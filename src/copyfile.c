@@ -128,7 +128,8 @@ static void set_mtime(int in, int out)
  * @param src Full path name to source file.
  * @param dst Full path name to target file.
  * @param len Number of bytes to copy, zero (0) for entire file.
- * @param opt An option mask of ::LITE_FOPT_COPYFILE_SYM, ::LITE_FOPT_KEEP_MTIME
+ * @param opt An option mask of ::LITE_FOPT_COPYFILE_SYM, ::LITE_FOPT_KEEP_MTIME,
+ *            ::LITE_FOPT_NOSUID
  *
  * This is a C implementation of the command line cp(1) utility.  It is one
  * of the classic missing links in the UNIX C library.  This version is from
@@ -142,6 +143,14 @@ static void set_mtime(int in, int out)
  *
  * - ::LITE_FOPT_COPYFILE_SYM  Recreate symlink or follow to copy target
  * - ::LITE_FOPT_KEEP_MTIME    Preserve modification time
+ * - ::LITE_FOPT_NOSUID        Clear set-user-ID and set-group-ID bits
+ *
+ * The copy gets the mode of @a src.  For most users the kernel clears
+ * the set-user-ID and set-group-ID bits when the copy is written, but
+ * not for root, and not for an empty file.  A set-user-ID program
+ * copied by root is then set-user-ID root, which is rarely what is
+ * wanted.  Use ::LITE_FOPT_NOSUID when copying files that are not known
+ * beforehand.
  *
  * @returns The number of bytes copied, or zero, which may be an error
  * (check @a errno, see Exceptions below), but it may also indicate that
@@ -162,7 +171,8 @@ ssize_t copyfile(const char *src, const char *dst, int len, int opt)
  * @param src Full path name to source file.
  * @param dst Full path name to target file.
  * @param len Number of bytes to copy, zero (0) for entire file.
- * @param opt An option mask of ::LITE_FOPT_COPYFILE_SYM, ::LITE_FOPT_KEEP_MTIME
+ * @param opt An option mask of ::LITE_FOPT_COPYFILE_SYM, ::LITE_FOPT_KEEP_MTIME,
+ *            ::LITE_FOPT_NOSUID
  * @param cb  Callback, or @c NULL
  * @param arg Argument to @p cb
  *
@@ -185,6 +195,7 @@ ssize_t copyfilecb(const char *src, const char *dst, int len, int opt, copyfile_
 	char *buffer, *dest = (char *)dst;
 	int sym = (opt & LITE_FOPT_COPYFILE_SYM) != 0;
 	int keep_mtim = (opt & LITE_FOPT_KEEP_MTIME) != 0;
+	mode_t mode;
 	int in, out, isdir = 0, saved_errno = 0;
 	size_t num;
 	ssize_t size = 0;
@@ -255,7 +266,11 @@ ssize_t copyfilecb(const char *src, const char *dst, int len, int opt, copyfile_
 		goto exit;
 	}
 
-	out = open(dest, O_WRONLY | O_CREAT | O_TRUNC, st.st_mode);
+	mode = st.st_mode & 07777;
+	if (opt & LITE_FOPT_NOSUID)
+		mode &= ~(S_ISUID | S_ISGID);
+
+	out = open(dest, O_WRONLY | O_CREAT | O_TRUNC, mode);
 	if (out < 0) {
 		close(in);
 		saved_errno = errno;
@@ -263,7 +278,7 @@ ssize_t copyfilecb(const char *src, const char *dst, int len, int opt, copyfile_
 	}
 
 	/* open(2) applies umask, we want the source file mode */
-	if (fchmod(out, st.st_mode & 07777)) {
+	if (fchmod(out, mode)) {
 		saved_errno = errno;
 		size = -1;
 		goto close_exit;

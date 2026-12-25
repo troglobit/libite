@@ -40,6 +40,9 @@ All notable changes to the project are documented in this file.
   probing the terminal, so it is cheap to call again on `SIGWINCH`
 - Add `LITE_FOPT_RSYNC_LINKS` option to `rsync()`, recreates symlinks to
   files in the destination instead of copying what they point to
+- Add `LITE_FOPT_NOSUID` option to `copyfile()` and `rsync()`, clears
+  the set-user-ID and set-group-ID bits on the copy.  The default is
+  still the mode of the source, which for root includes them
 - Document that `which()` and `whichp()` skip empty components in
   `PATH`, the current directory is only searched when listed, e.g., `.`
 

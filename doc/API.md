@@ -99,6 +99,13 @@ parse simple line based files.
   
   - `LITE_FOPT_COPYFILE_SYM (0x01)`
   - `LITE_FOPT_KEEP_MTIME   (0x02)`
+  - `LITE_FOPT_NOSUID       (0x08)`
+  
+  The copy gets the mode of the source.  When root does the copying
+  that includes the set-user-ID and set-group-ID bits, for other users
+  the kernel clears them as the copy is written.  With
+  `LITE_FOPT_NOSUID` they are always cleared, which is what to use for
+  files that are not known beforehand.
   
   In releases prior to v2.0 the opt argument was called `symlink`.
   The APIs are 100% compatible if the value `1` was used to enable
@@ -343,6 +350,7 @@ parse simple line based files.
   - `LITE_FOPT_RSYNC_DELETE (0x01)`
   - `LITE_FOPT_KEEP_MTIME   (0x02)`
   - `LITE_FOPT_RSYNC_LINKS  (0x04)`
+  - `LITE_FOPT_NOSUID       (0x08)`, for the files, see `copyfile()`
   
   Symlinks in the source tree are followed by default, the destination
   gets a copy of what they point to.  With `LITE_FOPT_RSYNC_LINKS` a

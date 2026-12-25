@@ -98,6 +98,7 @@ extern "C"
 #define LITE_FOPT_COPYFILE_SYM  0x01	/**< Recreate symlink or follow to copy target */
 #define LITE_FOPT_KEEP_MTIME    0x02	/**< Preserve modification time */
 #define LITE_FOPT_RSYNC_LINKS   0x04	/**< Recreate symlinks to files instead of copying their target */
+#define LITE_FOPT_NOSUID        0x08	/**< Clear the set-user-ID and set-group-ID bits on the copy */
 
 /** @} */
 
