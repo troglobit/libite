@@ -127,7 +127,7 @@ int rsync(char *src, char *dst, int opt, int (*filter)(const char *file))
 	num = dir(src, "", filter, &files, 0);
 	for (i = 0; i < num; i++) {
 		/* Recursively copy sub-directries */
-		snprintf(source, sizeof(source), "%s%s%s", src, fisslashdir(src) ? "" : "/", files[i]);
+		paste(source, sizeof(source), src, files[i]);
 		if (fisdir(source)) {
 			char dst2[256];
 			struct stat sb;
@@ -250,7 +250,7 @@ exit:
 /* Creates dir/name @mode ... skipping / if dir already ends so. */
 static int mdir(char *buf, size_t buf_len, char *dir, char *name, struct stat *st, int opt)
 {
-	snprintf(buf, buf_len, "%s%s%s", dir, fisslashdir(dir) ? "" : "/", name);
+	paste(buf, buf_len, dir, name);
 
 	/* Same as in copy(), do not descend into a stale link. */
 	if ((opt & LITE_FOPT_RSYNC_LINKS) && islink(buf))
@@ -296,7 +296,7 @@ static int prune(char *dst, char **new_files, int new_num)
 
 				name = malloc(len);
 				if (name) {
-					snprintf(name, len, "%s%s%s", dst, fisslashdir(dst) ? "" : "/", files[i]);
+					paste(name, len, dst, files[i]);
 					if (remove(name))
 						result++;
 					free(name);
