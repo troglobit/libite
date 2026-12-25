@@ -432,6 +432,12 @@ Trim, match, convert, and safely copy strings.
   > **Note:** in Infix `fputsq()` and `fputqw()` returned nothing.  All
   > three now return 0, or `EOF` on error.
 
+- `istrue(arg, defval)`
+
+  Interpret a string as a boolean: `true`, `on`, and `1` give 1, and
+  `false`, `off`, and `0` give 0.  Anything else, also `NULL`, gives
+  `defval`.  Case sensitive.
+
 - `strtrim(str)`
 
   Trims a string from any leading and trailing white-space, returns the

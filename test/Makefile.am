@@ -36,6 +36,7 @@ TESTS          += fexist
 TESTS          += fgetkey
 TESTS          += fisdir
 TESTS          += ismnt
+TESTS          += istrue
 TESTS          += fopenf
 TESTS          += fopenp
 TESTS          += fputq

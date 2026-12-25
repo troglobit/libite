@@ -18,6 +18,7 @@
 /fsendfile
 /fslurp
 /ismnt
+/istrue
 /lfile
 /makepath
 /path

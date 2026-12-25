@@ -82,6 +82,7 @@ long long strtonum (const char *numstr, long long minval, long long maxval, cons
 #endif
 
 char   *strtrim    (char *str);
+int     istrue     (const char *arg, int defval);
 
 /**
  * Convert string to natural number (0-2147483647)

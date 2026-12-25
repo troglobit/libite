@@ -24,6 +24,7 @@ All notable changes to the project are documented in this file.
     configuration file or for the shell
   - `ismnt()` and `fismnt()`, check if a directory is a mount point
   - `pid_alive()` and `pid_getnm()`, look up a process in `/proc`
+  - `istrue()`, interpret a string as a boolean
 - Add `LITE_FOPT_RSYNC_LINKS` option to `rsync()`, recreates symlinks to
   files in the destination instead of copying what they point to
 - Document that `which()` and `whichp()` skip empty components in
