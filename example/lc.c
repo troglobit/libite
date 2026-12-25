@@ -149,7 +149,8 @@ static void load(struct pane *p, const char *keep)
 	}
 	free(list);
 
-	qsort(&p->ent[up], p->num - up, sizeof(*p->ent), compare);
+	if (p->num - up > 1)
+		qsort(&p->ent[up], p->num - up, sizeof(*p->ent), compare);
 
 	for (int i = 0; keep && i < p->num; i++) {
 		if (!strcmp(p->ent[i].name, keep))
@@ -761,6 +762,9 @@ static void usermenu(struct pane *p)
 		cmd[num++] = actions[i].cmd;
 	}
 
+	if (!num)
+		return;
+
 	rc = popup(0, TOP + 2, "User menu", label, num);
 	if (rc < 0)
 		return;
@@ -840,7 +844,7 @@ static int transfer(char *src, const char *dir, int isdir)
 	opt = LITE_FOPT_COPYFILE_SYM | LITE_FOPT_KEEP_MTIME | LITE_FOPT_NOSUID | LITE_FOPT_NOFOLLOW;
 	if (copyfilecb(src, dst, 0, opt, copying, &last) < 0 || errno) {
 		if (errno == ECANCELED) {
-			remove(dst);
+			(void)remove(dst);	/* Best effort, it is what is left of it */
 			errno = ECANCELED;
 		}
 		return 1;
