@@ -50,6 +50,11 @@ All notable changes to the project are documented in this file.
 - Add `LITE_FOPT_RSYNC_DIRLINKS` option to `rsync()`, for use with
   `LITE_FOPT_RSYNC_LINKS`, recreates symlinks to directories too instead
   of copying what they point to
+- `copyfile()` looks up its source and destination once and works on
+  what it found.  It used to check them first and open them by name
+  later, which left room for someone to swap a file in between.  With
+  `LITE_FOPT_NOFOLLOW` that now also covers a destination that is a
+  symlink to a directory
 - Document that `which()` and `whichp()` skip empty components in
   `PATH`, the current directory is only searched when listed, e.g., `.`
 

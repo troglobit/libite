@@ -67,6 +67,33 @@ static int adjust_target(const char *src, char **dst)
 	return isdir;
 }
 
+/*
+ * Where a copy of @src goes.  When @dst is a directory it is opened,
+ * and the result is the name of the file in it, for openat() and its
+ * like.  Else the result is @dst, as it is.  The path is looked up
+ * once, here.  Nobody can change what it leads to after that, the way
+ * they can between a stat() and an open().
+ *
+ * With @nofollow a symlink to a directory is not taken for one.  It
+ * comes back as the name of a file, and fails as one when opened.
+ */
+static const char *target(const char *src, const char *dst, int nofollow, int *dir)
+{
+	int flags = O_PATH | O_DIRECTORY | O_CLOEXEC | nofollow;
+
+	*dir = open(dst, flags);
+	if (*dir < 0 && errno == ENOENT && fisslashdir(dst)) {
+		makedir(dst, 0755);
+		*dir = open(dst, flags);
+	}
+	if (*dir >= 0)
+		return basenm(src);
+
+	*dir = AT_FDCWD;
+
+	return dst;
+}
+
 /* Copy up to num bytes, stops at EOF.  Returns bytes copied, or -1 */
 static ssize_t do_copy(int in, int out, size_t num, char *buffer, size_t len,
 		       copyfile_cb_t cb, void *arg)
@@ -152,8 +179,7 @@ static void set_mtime(int in, int out)
  * That goes for @a dst as given, and for the file when @a dst is a
  * directory.  Symlinks further up in the path are followed, and so is
  * @a dst when it ends in a slash, that asks for the directory it leads
- * to.  The check of @a dst itself is made before the copy starts, it is
- * the open of the file that is safe from a symlink put there meanwhile.
+ * to.
  *
  * The copy gets the mode of @a src.  For most users the kernel clears
  * the set-user-ID and set-group-ID bits when the copy is written, but
@@ -203,14 +229,16 @@ ssize_t copyfile(const char *src, const char *dst, int len, int opt)
  */
 ssize_t copyfilecb(const char *src, const char *dst, int len, int opt, copyfile_cb_t cb, void *arg)
 {
-	char *buffer, *dest = (char *)dst;
+	int nofollow = opt & LITE_FOPT_NOFOLLOW ? O_NOFOLLOW : 0;
 	int sym = (opt & LITE_FOPT_COPYFILE_SYM) != 0;
 	int keep_mtim = (opt & LITE_FOPT_KEEP_MTIME) != 0;
-	mode_t mode;
-	int in, out, isdir = 0, saved_errno = 0;
-	size_t num;
-	ssize_t size = 0;
+	int in, out, dir = AT_FDCWD, saved_errno = 0;
 	struct stat st, dt;
+	const char *name;
+	ssize_t size = 0;
+	char *buffer;
+	mode_t mode;
+	size_t num;
 
 	errno = 0;
 
@@ -218,28 +246,20 @@ ssize_t copyfilecb(const char *src, const char *dst, int len, int opt, copyfile_
 	if (!buffer)
 		return 0;
 
-	if (sym ? lstat(src, &st) : stat(src, &st)) {
+	/* A symlink to recreate is the one thing we do not want opened */
+	in = open(src, O_RDONLY | (sym ? O_NOFOLLOW : 0));
+	if (in < 0) {
 		saved_errno = errno;
-		size = -1;
-		goto exit;
-	}
+		if (sym ? lstat(src, &st) : stat(src, &st)) {
+			saved_errno = errno;
+			size = -1;
+			goto exit;
+		}
 
-	if (S_ISDIR(st.st_mode)) {
-		saved_errno = EISDIR;	/* Error: source is a directory */
-		goto exit;
-	}
+		if (!sym || !S_ISLNK(st.st_mode))
+			goto exit;
 
-	/* Also a symlink to a directory, before it is taken for one below */
-	if ((opt & LITE_FOPT_NOFOLLOW) && !lstat(dst, &dt) && S_ISLNK(dt.st_mode)) {
-		saved_errno = ELOOP;
-		goto exit;
-	}
-
-	/* Check if target is a directory, then append src filename. */
-	isdir = adjust_target(src, &dest);
-
-	/* Only try readlink() if symlink and @sym is set. */
-	if (sym && (st.st_mode & S_IFMT) == S_IFLNK) {
+		saved_errno = 0;
 		size = readlink(src, buffer, BUFSIZ);
 		if (size > 0) {
 			if (size >= (ssize_t)BUFSIZ) {
@@ -247,13 +267,14 @@ ssize_t copyfilecb(const char *src, const char *dst, int len, int opt, copyfile_
 				size = -1;
 			} else {
 				buffer[size] = 0;
-				size = !symlink(buffer, dest);
+				name = target(src, dst, nofollow, &dir);
+				size = !symlinkat(buffer, dir, name);
 				if (!size)
 					saved_errno = errno;
 				else if (keep_mtim) {
 					struct timespec tv[2] = { st.st_atim, st.st_mtim };
 
-					utimensat(AT_FDCWD, dest, tv, AT_SYMLINK_NOFOLLOW);
+					utimensat(dir, name, tv, AT_SYMLINK_NOFOLLOW);
 				}
 			}
 		} else
@@ -264,41 +285,46 @@ ssize_t copyfilecb(const char *src, const char *dst, int len, int opt, copyfile_
 		goto exit;
 	}
 
+	if (fstat(in, &st)) {
+		saved_errno = errno;
+		size = -1;
+		goto close_in;
+	}
+
+	if (S_ISDIR(st.st_mode)) {
+		saved_errno = EISDIR;	/* Error: source is a directory */
+		goto close_in;
+	}
+
 	/* 0: copy entire file */
 	if (len == 0)
 		num = st.st_size;
 	else
 		num = (size_t)len;
 
-	in = open(src, O_RDONLY);
-	if (in < 0) {
-		saved_errno = errno;
-		goto exit;
-	}
+	name = target(src, dst, nofollow, &dir);
 
 	/* Opening the destination would empty the source */
-	if (!stat(dest, &dt) && dt.st_dev == st.st_dev && dt.st_ino == st.st_ino) {
-		close(in);
+	if (!fstatat(dir, name, &dt, 0) && dt.st_dev == st.st_dev && dt.st_ino == st.st_ino) {
 		saved_errno = EINVAL;
-		goto exit;
+		goto close_in;
 	}
 
 	mode = st.st_mode & 07777;
 	if (opt & LITE_FOPT_NOSUID)
 		mode &= ~(S_ISUID | S_ISGID);
 
-	out = open(dest, O_WRONLY | O_CREAT | O_TRUNC | (opt & LITE_FOPT_NOFOLLOW ? O_NOFOLLOW : 0), mode);
+	out = openat(dir, name, O_WRONLY | O_CREAT | O_TRUNC | nofollow, mode);
 	if (out < 0) {
-		close(in);
 		saved_errno = errno;
-		goto exit;
+		goto close_in;
 	}
 
 	/* open(2) applies umask, we want the source file mode */
 	if (fchmod(out, mode)) {
 		saved_errno = errno;
 		size = -1;
-		goto close_exit;
+		goto close_out;
 	}
 
 	size = do_copy(in, out, num, buffer, BUFSIZ, cb, arg);
@@ -307,17 +333,17 @@ ssize_t copyfilecb(const char *src, const char *dst, int len, int opt, copyfile_
 	else if (keep_mtim)
 		set_mtime(in, out);
 
-close_exit:
+close_out:
 	if (close(out) && size >= 0) {
 		saved_errno = errno;
 		size = -1;
 	}
+close_in:
 	close(in);
-
 exit:
+	if (dir >= 0)
+		close(dir);
 	free(buffer);
-	if (isdir)
-		free(dest);
 	errno = saved_errno;
 
 	return size;
