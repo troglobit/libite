@@ -26,6 +26,7 @@ TESTS          += fexist
 TESTS          += fisdir
 TESTS          += fopenf
 TESTS          += fsendfile
+TESTS          += fslurp
 TESTS          += lfile
 TESTS          += makepath
 TESTS          += path

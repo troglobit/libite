@@ -129,6 +129,8 @@ ssize_t fsendfile  (FILE *src, FILE *dst, size_t len);
 int     truncatef  (off_t length, const char *fmt, ...) __attribute__ ((format (printf, 2, 3)));
 ssize_t readn      (int fd, void *buf, size_t len);
 ssize_t writen     (int fd, const void *buf, size_t len);
+char   *vfslurp    (size_t *lenp, const char *fmt, va_list ap);
+char   *fslurp     (size_t *lenp, const char *fmt, ...) __attribute__ ((format (printf, 2, 3)));
 
 char   *vreadsnf   (char *line, size_t len, const char *fmt, va_list ap);
 char   *readsnf    (char *line, size_t len, const char *fmt, ...);

@@ -117,6 +117,14 @@ parse simple line based files.
   `dst` is allowed to be `NULL` to be able to read and discard `len`
   bytes from `src`.
 
+- `fslurp(lenp, fmt, ...)` and `vfslurp(lenp, fmt, ap)`
+
+  Read a whole file, with the name given as a formatted string, into a
+  malloc'ed buffer that the caller must free.  The buffer is always NUL
+  terminated, and the number of bytes read is returned in `lenp`, if it
+  is not `NULL`.  Works also for files in `/proc` and `/sys`, which
+  report their size as zero.
+
 - `lfopen(file, sep)`, `lfclose(lf)`
 
   LITE file API for parsing UNIX style configuration files like

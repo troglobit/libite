@@ -11,6 +11,7 @@
 /fisdir
 /fopenf
 /fsendfile
+/fslurp
 /lfile
 /makepath
 /path
