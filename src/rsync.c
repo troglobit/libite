@@ -82,6 +82,10 @@ static int set_mtime(char *fn, struct stat *st);
  * If one sits where a file or directory from @p src goes, it is removed
  * first.
  *
+ * When @p src is a directory, so is @p dst.  It is created if it does
+ * not exist, also when it is given without a slash at the end.  If
+ * something else is there, rsync() fails with @c ENOTDIR.
+ *
  * The filter callback, @p filter, if provided, is used to determine
  * what files to include from the source directory when backing up.  If
  * a file is to be skipped the callback should simply return zero.
@@ -113,6 +117,16 @@ int rsync(char *src, char *dst, int opt, int (*filter)(const char *file))
 			return 1;
 
 		return 0;
+	}
+
+	/* A directory goes in a directory, with or without the slash */
+	if (!fisdir(dst)) {
+		if (!lstat(dst, &st)) {
+			errno = ENOTDIR;
+			return 1;
+		}
+		if (makedir(dst, 0755))
+			return 1;
 	}
 
 	/* Copy dir as well? */

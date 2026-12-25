@@ -369,6 +369,11 @@ parse simple line based files.
   followed.  If one sits where a file or directory from the source
   goes, it is removed first.
   
+  When the source is a directory the destination is one too.  It is
+  created if it does not exist, with or without a slash at the end.
+  Before v2.7 it had to exist, or end in a slash, or every file was
+  copied to the same name: that of the destination.
+
   In releases prior to v2.0 the argument controlling pruning was called
   `delete`, it is now called `opt`.  The APIs are 100% compatible if the
   value `1` was used.

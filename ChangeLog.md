@@ -54,6 +54,11 @@ All notable changes to the project are documented in this file.
   `PATH`, the current directory is only searched when listed, e.g., `.`
 
 ### Fixes
+- Fix `rsync()` of a directory to a destination that did not exist and
+  was given without a slash at the end.  Every file was copied to that
+  one name, each on top of the one before.  The destination is now
+  created as a directory.  If a file is in the way, `rsync()` fails
+  with `ENOTDIR`
 - Fix `copyfile()` emptying a file that was copied onto itself, it now
   fails with `EINVAL`.  The same applied to `rsync()` of a directory
   onto itself

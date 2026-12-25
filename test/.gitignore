@@ -43,6 +43,7 @@
 /rsync
 /rsync-dirlinks
 /rsync-long
+/rsync-mkdir
 /runbg
 /str
 /strmatch
