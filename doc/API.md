@@ -409,6 +409,18 @@ Trim, match, convert, and safely copy strings.
   match, or `-1` on error or not found.  `strnmatch()` takes an extra arg
   to compare only `len` number of characters from `str`.
 
+- `fputq(str, fp)`, `fputsq(str, fp)`, `fputqw(str, fp)`
+
+  Write a string in quotes.  `fputq()` uses double quotes and escapes
+  double quotes and backslashes, for configuration files where the
+  reader unescapes quoted values.  `fputsq()` uses single quotes, so a
+  shell reading the output sees one word and expands nothing in it.
+  `fputqw()` does the same for each word in `str`, with a space before
+  every word, for a list of arguments.
+
+  > **Note:** in Infix `fputsq()` and `fputqw()` returned nothing.  All
+  > three now return 0, or `EOF` on error.
+
 - `strtrim(str)`
 
   Trims a string from any leading and trailing white-space, returns the
