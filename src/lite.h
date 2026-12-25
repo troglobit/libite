@@ -174,6 +174,9 @@ void    progress       (int percent, int max_width);
 void    progress_simple(int percent);
 
 int     runbg          (char *const cmd[], int delay); /* needs fork() */
+int     fsystemv       (char **args, FILE *in, FILE *out, FILE *err); /* needs fork() */
+int     systemv        (char **args);                             /* needs fork() */
+int     systemv_silent (char **args);                             /* needs fork() */
 int     systemf        (const char *fmt, ...) __attribute__ ((format (printf, 1, 2)));
 
 sdbuf_t*telnet_open    (int addr, short port);

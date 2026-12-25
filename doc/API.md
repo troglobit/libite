@@ -500,6 +500,24 @@ PID files and running other programs.
   greatly simplifies operations that usually consist of composing a
   command from parts into a dynamic buffer before calling it.
 
+- `systemv(args)`, `systemv_silent(args)`, `fsystemv(args, in, out, err)`
+
+  Like `system()`, but without a shell.  The command and its arguments
+  are given as a `NULL` terminated array and handed to `execvp()` as
+  they are, so there is nothing to quote and no shell injection.
+
+  `systemv_silent()` discards the output of the command.  `fsystemv()`
+  takes a `FILE` pointer each for stdin, stdout, and stderr of the
+  command, where `NULL` means inherit from the caller.
+
+  Returns the exit code of the command, or 127 if it could not be run.
+  Not available on systems without `fork()`, see `runbg()`.
+
+  > **Note:** in Infix the result was 255 when the command could not be
+  > run, now it is 127, like the shell.  An empty `args` is an error,
+  > `EINVAL`, and a signal to the caller no longer ends the wait for
+  > the command.
+
 
 Terminal
 --------

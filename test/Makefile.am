@@ -49,6 +49,7 @@ TESTS          += which
 if HAVE_FORK
 TESTS          += readn
 TESTS          += runbg
+TESTS          += systemv
 TESTS          += yorn
 endif
 

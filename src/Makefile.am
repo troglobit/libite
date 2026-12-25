@@ -24,7 +24,7 @@ libite_la_SOURCES     = chomp.c		copyfile.c			\
 
 ## Needs fork()
 if HAVE_FORK
-libite_la_SOURCES    += runbg.c
+libite_la_SOURCES    += runbg.c systemv.c
 endif
 
 
