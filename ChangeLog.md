@@ -33,6 +33,8 @@ All notable changes to the project are documented in this file.
   - `mkparent()`, create the directory a file is to be created in
   - `rawgetch()`, read one key from the terminal, used by `yorn()`
   - `chownr()`, change owner of a directory tree, like `chown -R`
+- `initscr()` asks the kernel for the terminal size before it resorts to
+  probing the terminal, so it is cheap to call again on `SIGWINCH`
 - Add `LITE_FOPT_RSYNC_LINKS` option to `rsync()`, recreates symlinks to
   files in the destination instead of copying what they point to
 - Document that `which()` and `whichp()` skip empty components in

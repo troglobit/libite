@@ -24,6 +24,7 @@
 
 #include <poll.h>
 #include <stdio.h>
+#include <sys/ioctl.h>
 #include <termios.h>
 #include <unistd.h>
 
@@ -32,12 +33,15 @@
  * @param row pointer to integer to store number of rows
  * @param col pointer to integer to store number of columns
  *
- * This function checks if stdin and stdout isatty() and then sets the
- * TTY in raw mode to silently ask the size using ANSI escape sequences.
- * This is achieved by trying to go to corner 999,999 followed by
- * querying the cursor position.  Afterwards the TTY is returned to the
- * state if was before, e.g. cooked.  The number of rows and columns is
- * returned in the input arguments to this function.
+ * Most terminals know their size, and then it is returned right away.
+ * That makes the function cheap enough to call again when the terminal
+ * is resized, on @c SIGWINCH.
+ *
+ * If the size is not known, e.g., on a serial console, and stdin and
+ * stdout are a TTY, it is set in raw mode to silently ask the size using
+ * ANSI escape sequences.  This is achieved by trying to go to corner
+ * 999,999 followed by querying the cursor position.  Afterwards the TTY
+ * is returned to the state it was before, e.g. cooked.
  *
  * If stdio is @a not a TTY, then a default 24x80 is returned.
  * @ingroup term
@@ -46,6 +50,16 @@ void initscr(int *row, int *col)
 {
 	if (!row || !col)
 		return;
+
+#ifdef TIOCGWINSZ
+	struct winsize ws;
+
+	if (!ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) && ws.ws_row > 0 && ws.ws_col > 0) {
+		*row = ws.ws_row;
+		*col = ws.ws_col;
+		return;
+	}
+#endif
 
 #if defined(TCSANOW) && defined(POLLIN)
 	struct termios tc, saved;

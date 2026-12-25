@@ -682,7 +682,13 @@ PID files and running other programs.
 Terminal
 --------
 
-Progress bars and yes-or-no prompts.
+Keys, screen size, progress bars, and yes-or-no prompts.
+
+- `initscr(row, col)`
+
+  Get the size of the terminal.  Asks the kernel first, and falls back
+  to probing the terminal with escape sequences, or 24x80 when stdio is
+  not a terminal.
 
 - `progress(percent, max_width)`
 
