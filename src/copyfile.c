@@ -41,12 +41,8 @@ static int adjust_target(const char *src, char **dst)
 	retry:
 	if (fisdir(*dst)) {
 		int slash = 0;
-		char *tmp, *ptr = strrchr(src, '/');
-
-		if (!ptr)
-			ptr = (char *)src;
-		else
-			ptr++;
+		const char *ptr = basenm(src);
+		char *tmp;
 
 		tmp = malloc(strlen(*dst) + strlen(ptr) + 2);
 		if (!tmp) {

@@ -32,7 +32,7 @@ static int (*matcher_filter) (const char *file) = NULL;
 
 static int matcher(const struct dirent *entry)
 {
-	char *pos = strrchr(entry->d_name, '.');
+	const char *pos = strrchr(entry->d_name, '.');
 
 	if (matcher_filter && !matcher_filter(entry->d_name))
 		/* User matcher overrides the rest. */
