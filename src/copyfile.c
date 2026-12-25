@@ -142,6 +142,7 @@ static void set_mtime(int in, int out)
  * @a errno set.  See exceptions, below.
  *
  * @exception EISDIR if @a src is a directory, since copyfile() is not recursive.
+ * @exception EINVAL if @a src and @a dst are the same file.
  * @ingroup file
  */
 ssize_t copyfile(const char *src, const char *dst, int len, int opt)
@@ -152,7 +153,7 @@ ssize_t copyfile(const char *src, const char *dst, int len, int opt)
 	int in, out, isdir = 0, saved_errno = 0;
 	size_t num;
 	ssize_t size = 0;
-	struct stat st;
+	struct stat st, dt;
 
 	errno = 0;
 
@@ -209,6 +210,13 @@ ssize_t copyfile(const char *src, const char *dst, int len, int opt)
 	in = open(src, O_RDONLY);
 	if (in < 0) {
 		saved_errno = errno;
+		goto exit;
+	}
+
+	/* Opening the destination would empty the source */
+	if (!stat(dest, &dt) && dt.st_dev == st.st_dev && dt.st_ino == st.st_ino) {
+		close(in);
+		saved_errno = EINVAL;
 		goto exit;
 	}
 

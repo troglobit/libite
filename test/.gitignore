@@ -5,6 +5,7 @@
 /chomp
 /chownr
 /copyfile
+/copyfile-same
 /data.stamp
 /dirempty
 /fcopyfile

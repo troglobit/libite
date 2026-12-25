@@ -39,6 +39,9 @@ All notable changes to the project are documented in this file.
   `PATH`, the current directory is only searched when listed, e.g., `.`
 
 ### Fixes
+- Fix `copyfile()` emptying a file that was copied onto itself, it now
+  fails with `EINVAL`.  The same applied to `rsync()` of a directory
+  onto itself
 - Fix #23: `copyfile()` ignored `LITE_FOPT_COPYFILE_SYM` and always
   copied what a symlink points to.  It now recreates the symlink, also
   when it is dangling or points to a directory

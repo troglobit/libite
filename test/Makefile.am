@@ -31,6 +31,7 @@ TESTS          += chownr
 TESTS          += copyfile
 TESTS          += fcopyfile
 TESTS          += copyfile-symlink
+TESTS          += copyfile-same
 TESTS          += dir
 TESTS          += dirempty
 TESTS          += fdperm
@@ -76,4 +77,5 @@ endif
 
 check_PROGRAMS  = $(TESTS)
 copyfile_symlink_SOURCES = copyfile-symlink.c
+copyfile_same_SOURCES    = copyfile-same.c
 rsync_long_SOURCES       = rsync-long.c
