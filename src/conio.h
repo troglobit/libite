@@ -38,6 +38,7 @@ extern "C"
  */
 
 #include <stdio.h>
+#include <string.h>
 
 /** Attributes */
 #define RESETATTR    0
@@ -86,10 +87,12 @@ extern "C"
 
 /** Set Graphics Mode (attr, color, val) */
 #define __set_gm(a,c,v)							\
-	if (!c)								\
-		fprintf(stdout, "\033[%dm", a);				\
-	else								\
-		fprintf(stdout, "\033[%d;%dm", c & 0x10 ? 1 : 0, (c & 0xF) + v)
+	do {								\
+		if (!(c))						\
+			fprintf(stdout, "\033[%dm", a);			\
+		else							\
+			fprintf(stdout, "\033[%d;%dm", (c) & 0x10 ? 1 : 0, ((c) & 0xF) + v); \
+	} while (0)
 
 /** Set text attribute */
 #define textattr(attr)        __set_gm(attr, 0, 0)
