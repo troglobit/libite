@@ -142,7 +142,6 @@ int vreadllf(long long *value, const char *fmt, va_list ap)
 /**
  * Read 64-bit integer value from a file composed from fmt and optional args.
  * @param value Pointer to where to store read 64-bit integer value.
- * @param mode An fopen() mode string, e.g. "w+".
  * @param fmt  Formatted string to be composed into a pathname.
  *
  * @returns result of operation, with @a errno set on error.
@@ -164,7 +163,6 @@ int readllf(long long *value, const char *fmt, ...)
 /**
  * Read integer value from a file composed from fmt and optional args.
  * @param value Pointer to where to store read integer value.
- * @param mode An fopen() mode string, e.g. "w+".
  * @param fmt  Formatted string to be composed into a pathname.
  *
  * @returns result of operation, with @a errno set on error.
