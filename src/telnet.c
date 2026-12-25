@@ -128,7 +128,12 @@ static int wait_substr(sdbuf_t *ctx, char *str)
 {
 	struct pollfd pfd = { ctx->sd, POLLIN, 0 };
 	ssize_t len, tot = 0;
+	ssize_t keep = strlen(str);
 	int err;
+
+	/* What to keep of a full buffer, @str may straddle two reads */
+	if (keep > BUFSIZ / 2)
+		keep = BUFSIZ / 2;
 
 	while (1) {
 		err = poll(&pfd, 1, EXPECT_POLL_TIMEOUT);
@@ -143,7 +148,12 @@ static int wait_substr(sdbuf_t *ctx, char *str)
 			return 1;
 		}
 
-		len = read(ctx->sd, &ctx->buf[tot], BUFSIZ);
+		if (tot == BUFSIZ - 1) {
+			memmove(ctx->buf, &ctx->buf[tot - keep], keep);
+			tot = keep;
+		}
+
+		len = read(ctx->sd, &ctx->buf[tot], BUFSIZ - 1 - tot);
 		if (len <= 0) {
 			errno = ENOMSG;
 			return 1;
@@ -228,7 +238,7 @@ int telnet_expect(sdbuf_t *ctx, char *script[], FILE *output)
 		if (-1 == write(ctx->sd, "\n", 1))
 			goto retry;
 
-		len = read(ctx->sd, ctx->buf, BUFSIZ);
+		len = read(ctx->sd, ctx->buf, BUFSIZ - 1);
 		if (len == -1) {
 		retry:
 			if (EINTR == errno)
