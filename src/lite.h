@@ -118,6 +118,8 @@ int     ismnt      (const char *file, const char *dir, const char *opt);
 int     fismnt     (const char *dir);
 const char *basenm (const char *path);
 int     paste      (char *buf, size_t len, const char *dir, const char *file);
+int     dirlen     (const char *path);
+int     below      (const char *path, const char *dir);
 int     rmrf       (const char *path);
 int     rmcontents (const char *path);
 int     fdperm     (int fd, mode_t mode, uid_t uid, gid_t gid);

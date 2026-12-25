@@ -84,6 +84,64 @@ int paste(char *buf, size_t len, const char *dir, const char *file)
 }
 
 /**
+ * Length of the directory part of a path
+ * @param path  Path to a file
+ *
+ * The directory part is what precedes the last slash in @p path, so
+ * for "/etc/fstab" the result is 4.  Use with the precision of printf(),
+ * "%.*s", or with strlcpy().
+ *
+ * @returns Number of characters before the last slash in @p path.  Zero
+ * if it has no slash, or only a leading one, or is @c NULL.
+ * @ingroup file
+ */
+int dirlen(const char *path)
+{
+	const char *slash;
+
+	if (!path)
+		return 0;
+
+	slash = strrchr(path, '/');
+	if (slash)
+		return slash - path;
+
+	return 0;
+}
+
+/**
+ * Check if a path is a directory, or below it
+ * @param path  Path to check
+ * @param dir   Directory, with or without trailing slashes
+ *
+ * Compares whole path components, so "/dev/shm" and "/dev" are below
+ * "/dev", but "/devices" is not.  The strings are compared as they are,
+ * nothing is looked up in the file system, so "..", symlinks, and
+ * repeated slashes in @p path are not resolved.
+ *
+ * @returns @c TRUE(1) if @p path is @p dir or below it, otherwise
+ * @c FALSE(0).
+ * @ingroup file
+ */
+int below(const char *path, const char *dir)
+{
+	size_t len;
+
+	if (!path || !dir || !dir[0])
+		return 0;
+
+	len = strlen(dir);
+	while (len > 1 && dir[len - 1] == '/')
+		len--;
+
+	if (strncmp(path, dir, len))
+		return 0;
+
+	/* The root is above every absolute path */
+	return dir[len - 1] == '/' || !path[len] || path[len] == '/';
+}
+
+/**
  * Local Variables:
  *  indent-tabs-mode: t
  *  c-file-style: "linux"

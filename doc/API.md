@@ -62,6 +62,19 @@ parse simple line based files.
   > with a slash.  Finit's version crashed on a `NULL` path, here the
   > result is `NULL`.
 
+- `below(path, dir)`
+
+  Check if `path` is `dir`, or below it.  Compares whole components, so
+  `/dev/shm` is below `/dev`, but `/devices` is not.  Only the strings
+  are compared, nothing is looked up in the file system.
+
+  > **Note:** this is `below()` from Finit, and replaces `path_within()`
+  > in Infix.  An empty `dir` matched every absolute path in both, now
+  > it matches nothing, so check the result of `getenv()` and the like
+  > before the call.  `NULL` crashed in Finit, now it gives 0.  In Finit
+  > a relative `dir` of one character matched too much, `ab` was below
+  > `a`.
+
 - `copyfile(src, dst, len, opt)`
 
   Like the shell `cp(1)` and `dd(1),`, can also copy symlinks and
@@ -74,6 +87,14 @@ parse simple line based files.
   In releases prior to v2.0 the opt argument was called `symlink`.
   The APIs are 100% compatible if the value `1` was used to enable
   the symlink option.
+
+- `dirlen(path)`
+
+  Length of the directory part of `path`, what precedes the last slash.
+  Zero if there is no slash, or only a leading one.  Use with `"%.*s"`
+  or `strlcpy()` to get the directory, without modifying `path`.
+
+  > **Note:** in Infix a `NULL` path crashed, here the result is 0.
 
 - `dir(dir, ext, filter, list, strip)`
 

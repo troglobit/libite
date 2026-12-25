@@ -51,7 +51,58 @@ static int pasting(void)
 	return result;
 }
 
+static int dirlens(void)
+{
+	struct { const char *path; int exp; } tc[] = {
+		{ "/etc/fstab",    4 },
+		{ "/etc/",         4 },
+		{ "relative/file", 8 },
+		{ "/fstab",        0 },
+		{ "fstab",         0 },
+		{ "",              0 },
+		{ NULL,            0 },
+	};
+	int result = 0;
+
+	for (size_t i = 0; i < NELEMS(tc); i++)
+		result += test(dirlen(tc[i].path) != tc[i].exp, "dirlen(%s) is %d", tc[i].path ?: "NULL", tc[i].exp);
+
+	return result;
+}
+
+static int belows(void)
+{
+	struct { const char *path, *dir; int exp; } tc[] = {
+		{ "/dev/shm",    "/dev",   1 },
+		{ "/dev/shm",    "/dev/",  1 },
+		{ "/dev/shm",    "/dev//", 1 },
+		{ "/dev",        "/dev",   1 },
+		{ "/dev/",       "/dev",   1 },
+		{ "/dev",        "/dev/",  1 },
+		{ "/devices",    "/dev",   0 },
+		{ "/de",         "/dev",   0 },
+		{ "/",           "/dev",   0 },
+		{ "/dev/shm",    "/",      1 },
+		{ "/",           "/",      1 },
+		{ "dev/shm",     "/",      0 },
+		{ "run/lock",    "run",    1 },
+		{ "runner",      "run",    0 },
+		{ "a/b",         "a",      1 },
+		{ "ab",          "a",      0 },
+		{ "/dev",        "",       0 },
+		{ NULL,          "/dev",   0 },
+		{ "/dev",        NULL,     0 },
+	};
+	int result = 0;
+
+	for (size_t i = 0; i < NELEMS(tc); i++)
+		result += test(below(tc[i].path, tc[i].dir) != tc[i].exp, "below(%s, %s) is %d",
+			       tc[i].path ?: "NULL", tc[i].dir ?: "NULL", tc[i].exp);
+
+	return result;
+}
+
 int main(void)
 {
-	return basenames() + pasting();
+	return basenames() + pasting() + dirlens() + belows();
 }
