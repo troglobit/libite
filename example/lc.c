@@ -633,7 +633,8 @@ static void execute(struct pane *p)
 /*
  * What F2 offers.  The first field is a pattern for the file name, or a
  * slash for a directory.  The file is $f to the shell that runs the
- * command, which saves us from quoting its name.
+ * command, which saves us from quoting its name.  With set -C the shell
+ * refuses to write to a file that is already there.
  */
 static const struct {
 	const char *match, *label, *cmd;
@@ -650,7 +651,7 @@ static const struct {
 	{ "*",      "What kind of file",    "file \"$f\""                      },
 	{ "*",      "Checksum",             "sha256sum \"$f\""                 },
 	{ "/",      "Disk usage",           "du -sh \"$f\""                    },
-	{ "/",      "Pack as tar.gz",       "tar czf \"$f.tar.gz\" \"$f\""     },
+	{ "/",      "Pack as tar.gz",       "set -C; tar cz \"$f\" >\"$f.tar.gz\"" },
 };
 
 /* Menu with what can be done to the file under the cursor */
@@ -695,7 +696,7 @@ static int same(struct pane *from, struct pane *to)
 	return 1;
 }
 
-/* Ask before replacing a file.  A symlink is removed, not written through */
+/* Ask before replacing a file.  A symlink is removed, links are copied as links */
 static int replace(const char *dst)
 {
 	struct stat st;
@@ -731,44 +732,62 @@ static int copying(size_t done, size_t total, void *arg)
 	return poll(&pfd, 1, 0) > 0 && getkey() == K_ESC;
 }
 
+/* Copy a file, or a directory and all in it, to @dir.  Non-zero on error */
+static int transfer(char *src, const char *dir, int isdir)
+{
+	char dst[PATH_MAX];
+	int last = -1, opt;
+
+	if (isdir) {
+		/* The slash tells rsync() the destination is a directory */
+		paste(dst, sizeof(dst), dir, "");
+		opt = LITE_FOPT_KEEP_MTIME | LITE_FOPT_NOSUID | LITE_FOPT_RSYNC_LINKS | LITE_FOPT_RSYNC_DIRLINKS;
+
+		return rsync(src, dst, opt, NULL);
+	}
+	paste(dst, sizeof(dst), dir, basenm(src));
+
+	/*
+	 * Not the set-user-ID bit, a copy made by root would be a gift.
+	 * Not through a symlink either, should one show up after we asked.
+	 */
+	opt = LITE_FOPT_COPYFILE_SYM | LITE_FOPT_KEEP_MTIME | LITE_FOPT_NOSUID | LITE_FOPT_NOFOLLOW;
+	if (copyfilecb(src, dst, 0, opt, copying, &last) < 0 || errno) {
+		if (errno == ECANCELED) {
+			remove(dst);
+			errno = ECANCELED;
+		}
+		return 1;
+	}
+
+	return 0;
+}
+
 static void copy(struct pane *from, struct pane *to)
 {
+	int isdir = from->num && S_ISDIR(from->ent[from->cur].st.st_mode);
 	char src[PATH_MAX], dst[PATH_MAX];
-	int last = -1, opt;
 
 	if (!selected(from, src, sizeof(src)) || same(from, to))
 		return;
 	paste(dst, sizeof(dst), to->cwd, basenm(src));
 
-	if (S_ISDIR(from->ent[from->cur].st.st_mode)) {
-		if (below(to->cwd, src)) {
-			say("Cannot copy a directory into itself");
-			return;
-		}
-
-		/* The slash tells rsync() the destination is a directory */
-		paste(dst, sizeof(dst), to->cwd, "");
-		if (rsync(src, dst, LITE_FOPT_KEEP_MTIME | LITE_FOPT_RSYNC_LINKS | LITE_FOPT_NOSUID, NULL))
-			say("Failed copying %s: %s", basenm(src), strerror(errno));
+	if (isdir && below(to->cwd, src))
+		say("Cannot copy a directory into itself");
+	else if (!isdir && !replace(dst))
 		return;
-	}
-
-	if (!replace(dst))
-		return;
-
-	/* Not the set-user-ID bit, a copy made by root would be a gift */
-	opt = LITE_FOPT_COPYFILE_SYM | LITE_FOPT_KEEP_MTIME | LITE_FOPT_NOSUID;
-	if (copyfilecb(src, dst, 0, opt, copying, &last) < 0 || errno) {
-		int cancelled = errno == ECANCELED;
-
+	else if (transfer(src, to->cwd, isdir))
 		say("Failed copying %s: %s", basenm(src), strerror(errno));
-		if (cancelled)
-			remove(dst);
-	}
 }
 
+/*
+ * A rename when it can be, else a copy and then the original is deleted.
+ * movefile() does that for a file.  This one shows the progress, and
+ * takes a directory too.
+ */
 static void move(struct pane *from, struct pane *to)
 {
+	int isdir = from->num && S_ISDIR(from->ent[from->cur].st.st_mode);
 	char src[PATH_MAX], dst[PATH_MAX];
 
 	if (!selected(from, src, sizeof(src)) || same(from, to))
@@ -779,7 +798,7 @@ static void move(struct pane *from, struct pane *to)
 		say("Cannot move a directory into itself");
 	else if (!replace(dst))
 		return;
-	else if (movefile(src, dst))
+	else if (rename(src, dst) && (errno != EXDEV || transfer(src, to->cwd, isdir) || rmrf(src)))
 		say("Failed moving %s: %s", basenm(src), strerror(errno));
 }
 
