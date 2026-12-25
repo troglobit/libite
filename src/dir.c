@@ -84,7 +84,7 @@ int dir(const char *dir, const char *type, int (*filter) (const char *file), cha
 {
 	int i, n, num = 0;
 	char **files;
-	struct dirent **namelist;
+	struct dirent **namelist = NULL;
 
 	if (!list) {
 		errno = EINVAL;
