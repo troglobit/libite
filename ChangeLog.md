@@ -32,6 +32,7 @@ All notable changes to the project are documented in this file.
   - `is_dir_empty()`, check if a directory is empty
   - `mkparent()`, create the directory a file is to be created in
   - `rawgetch()`, read one key from the terminal, used by `yorn()`
+  - `chownr()`, change owner of a directory tree, like `chown -R`
 - Add `LITE_FOPT_RSYNC_LINKS` option to `rsync()`, recreates symlinks to
   files in the destination instead of copying what they point to
 - Document that `which()` and `whichp()` skip empty components in

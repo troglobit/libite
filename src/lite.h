@@ -123,6 +123,7 @@ int     below      (const char *path, const char *dir);
 int     is_dir_empty(const char *path);
 int     rmrf       (const char *path);
 int     rmcontents (const char *path);
+int     chownr     (const char *path, uid_t uid, gid_t gid);
 int     fdperm     (int fd, mode_t mode, uid_t uid, gid_t gid);
 int     dirperm    (const char *path, mode_t mode, uid_t uid, gid_t gid);
 

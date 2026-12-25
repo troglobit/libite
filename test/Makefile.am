@@ -27,6 +27,7 @@ clean-local:
 
 TESTS           =
 TESTS          += chomp
+TESTS          += chownr
 TESTS          += copyfile
 TESTS          += fcopyfile
 TESTS          += copyfile-symlink

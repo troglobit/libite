@@ -3,6 +3,7 @@
 *.trs
 .deps/
 /chomp
+/chownr
 /copyfile
 /data.stamp
 /dirempty

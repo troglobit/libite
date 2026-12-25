@@ -75,6 +75,22 @@ parse simple line based files.
   > a relative `dir` of one character matched too much, `ab` was below
   > `a`.
 
+- `chownr(path, uid, gid)`
+
+  Change owner of a file or directory tree, like `chown -R`.  Use -1 to
+  keep the owner or the group.  Symlinks are never followed, the link
+  itself is changed.  If something cannot be changed the rest is still
+  done, and the first error is returned.
+
+  Hard links are changed like other files.  On a tree where an untrusted
+  user can create files, rely on the `fs.protected_hardlinks` sysctl, or
+  do not use this function.
+
+  > **Note:** in Finit a failure to change something was logged and
+  > the result was still 0.  Now nothing is logged and a failure gives
+  > -1 with `errno` set.  With a uid or gid of -1 it called `lchown()`
+  > on every file, now only on those where the other one differs.
+
 - `copyfile(src, dst, len, opt)`
 
   Like the shell `cp(1)` and `dd(1),`, can also copy symlinks and
