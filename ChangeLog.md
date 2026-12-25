@@ -45,6 +45,8 @@ All notable changes to the project are documented in this file.
 - Add `LITE_FOPT_NOSUID` option to `copyfile()` and `rsync()`, clears
   the set-user-ID and set-group-ID bits on the copy.  The default is
   still the mode of the source, which for root includes them
+- Add `LITE_FOPT_NOFOLLOW` option to `copyfile()`, fails with `ELOOP`
+  instead of writing through a symlink at the destination
 - Document that `which()` and `whichp()` skip empty components in
   `PATH`, the current directory is only searched when listed, e.g., `.`
 

@@ -129,7 +129,7 @@ static void set_mtime(int in, int out)
  * @param dst Full path name to target file.
  * @param len Number of bytes to copy, zero (0) for entire file.
  * @param opt An option mask of ::LITE_FOPT_COPYFILE_SYM, ::LITE_FOPT_KEEP_MTIME,
- *            ::LITE_FOPT_NOSUID
+ *            ::LITE_FOPT_NOSUID, ::LITE_FOPT_NOFOLLOW
  *
  * This is a C implementation of the command line cp(1) utility.  It is one
  * of the classic missing links in the UNIX C library.  This version is from
@@ -144,6 +144,16 @@ static void set_mtime(int in, int out)
  * - ::LITE_FOPT_COPYFILE_SYM  Recreate symlink or follow to copy target
  * - ::LITE_FOPT_KEEP_MTIME    Preserve modification time
  * - ::LITE_FOPT_NOSUID        Clear set-user-ID and set-group-ID bits
+ * - ::LITE_FOPT_NOFOLLOW      Fail if @a dst is a symlink
+ *
+ * A symlink at @a dst is followed, the copy ends up in the file it
+ * points to, wherever that is.  With ::LITE_FOPT_NOFOLLOW the copy
+ * fails instead, for when someone else may have put the symlink there.
+ * That goes for @a dst as given, and for the file when @a dst is a
+ * directory.  Symlinks further up in the path are followed, and so is
+ * @a dst when it ends in a slash, that asks for the directory it leads
+ * to.  The check of @a dst itself is made before the copy starts, it is
+ * the open of the file that is safe from a symlink put there meanwhile.
  *
  * The copy gets the mode of @a src.  For most users the kernel clears
  * the set-user-ID and set-group-ID bits when the copy is written, but
@@ -159,6 +169,7 @@ static void set_mtime(int in, int out)
  *
  * @exception EISDIR if @a src is a directory, since copyfile() is not recursive.
  * @exception EINVAL if @a src and @a dst are the same file.
+ * @exception ELOOP if @a dst is a symlink and ::LITE_FOPT_NOFOLLOW is set.
  * @ingroup file
  */
 ssize_t copyfile(const char *src, const char *dst, int len, int opt)
@@ -172,7 +183,7 @@ ssize_t copyfile(const char *src, const char *dst, int len, int opt)
  * @param dst Full path name to target file.
  * @param len Number of bytes to copy, zero (0) for entire file.
  * @param opt An option mask of ::LITE_FOPT_COPYFILE_SYM, ::LITE_FOPT_KEEP_MTIME,
- *            ::LITE_FOPT_NOSUID
+ *            ::LITE_FOPT_NOSUID, ::LITE_FOPT_NOFOLLOW
  * @param cb  Callback, or @c NULL
  * @param arg Argument to @p cb
  *
@@ -215,6 +226,12 @@ ssize_t copyfilecb(const char *src, const char *dst, int len, int opt, copyfile_
 
 	if (S_ISDIR(st.st_mode)) {
 		saved_errno = EISDIR;	/* Error: source is a directory */
+		goto exit;
+	}
+
+	/* Also a symlink to a directory, before it is taken for one below */
+	if ((opt & LITE_FOPT_NOFOLLOW) && !lstat(dst, &dt) && S_ISLNK(dt.st_mode)) {
+		saved_errno = ELOOP;
 		goto exit;
 	}
 
@@ -270,7 +287,7 @@ ssize_t copyfilecb(const char *src, const char *dst, int len, int opt, copyfile_
 	if (opt & LITE_FOPT_NOSUID)
 		mode &= ~(S_ISUID | S_ISGID);
 
-	out = open(dest, O_WRONLY | O_CREAT | O_TRUNC, mode);
+	out = open(dest, O_WRONLY | O_CREAT | O_TRUNC | (opt & LITE_FOPT_NOFOLLOW ? O_NOFOLLOW : 0), mode);
 	if (out < 0) {
 		close(in);
 		saved_errno = errno;
