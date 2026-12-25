@@ -36,7 +36,9 @@
 #include "lite.h"
 
 static int copy(char *src, char *dst, int opt);
-static int mdir(char *buf, size_t buf_len, char *dir, char *name, struct stat *st, int opt);
+static int failed(int *err);
+static char *join(const char *dir, const char *name);
+static char *mdir(char *dir, char *name, struct stat *st, int opt);
 static int prune(char *dst, char **new_files, int new_num);
 static int set_mtime(char *fn, struct stat *st);
 
@@ -83,11 +85,10 @@ static int set_mtime(char *fn, struct stat *st);
  */
 int rsync(char *src, char *dst, int opt, int (*filter)(const char *file))
 {
-	char source[256];
-	char dest[256];
 	int delete = (opt & LITE_FOPT_RSYNC_DELETE) != 0;
 	int keep_mtim = (opt & LITE_FOPT_KEEP_MTIME);
-	int i = 0, num = 0, result = 0, do_mtim = 0;
+	int i = 0, num = 0, result = 0, err = 0;
+	char *dest = NULL;	/* Set when @src itself is copied */
 	char **files;		/* Array of file names. */
 	struct stat st;
 
@@ -118,43 +119,45 @@ int rsync(char *src, char *dst, int opt, int (*filter)(const char *file))
 		if (stat(src, &st))
 			return 1;
 
-		if (mdir(dest, sizeof(dest), dst, ptr, &st, opt))
+		dest = mdir(dst, ptr, &st, opt);
+		if (!dest)
 			return 1;
 		dst = dest;
-		do_mtim = keep_mtim;
 	}
 
 	num = dir(src, "", filter, &files, 0);
 	for (i = 0; i < num; i++) {
-		/* Recursively copy sub-directries */
-		paste(source, sizeof(source), src, files[i]);
-		if (fisdir(source)) {
-			char dst2[256];
-			struct stat sb;
+		char *source = join(src, files[i]);
 
-			strcat(source, "/");
-			if (stat(source, &sb)) {
-				result++;
-				continue;
-			}
-
-			if (mdir(dst2, sizeof(dst2), dst, files[i], &sb, opt)) {
-				result++;
-				continue;
-			}
-
-			rsync(source, dst2, opt, filter);
-			if (keep_mtim)
-				set_mtime(dst2, &sb);
-
-			continue;	/* Next file/dir in @src to copy... */
+		if (!source) {
+			result += failed(&err);
+			continue;
 		}
 
-		if (copy(source, dst, opt))
-			result++;
+		/* Recursively copy sub-directries */
+		if (fisdir(source)) {
+			char *subdir = join(source, "");
+			char *dst2 = NULL;
+			struct stat sb;
+
+			if (!subdir || stat(subdir, &sb)              ||
+			    !(dst2 = mdir(dst, files[i], &sb, opt))  ||
+			    rsync(subdir, dst2, opt, filter))
+				result += failed(&err);
+
+			if (dst2 && keep_mtim)
+				set_mtime(dst2, &sb);
+
+			free(subdir);
+			free(dst2);
+		} else if (copy(source, dst, opt)) {
+			result += failed(&err);
+		}
+
+		free(source);
 	}
 
-	if (do_mtim)
+	if (dest && keep_mtim)
 		set_mtime(dest, &st);
 
 	/* We ignore any errors from the pruning, that phase albeit useful is only
@@ -167,6 +170,11 @@ int rsync(char *src, char *dst, int opt, int (*filter)(const char *file))
 			free(files[i]);
 		free(files);
 	}
+	free(dest);
+
+	/* Copying the entries that came after a failure cleared errno */
+	if (err)
+		errno = err;
 
 	return result;
 }
@@ -247,23 +255,54 @@ exit:
 	return result;
 }
 
-/* Creates dir/name @mode ... skipping / if dir already ends so. */
-static int mdir(char *buf, size_t buf_len, char *dir, char *name, struct stat *st, int opt)
+/* Returns dir/name in a malloc()'ed string, see paste() for details */
+static char *join(const char *dir, const char *name)
 {
-	paste(buf, buf_len, dir, name);
+	size_t len = strlen(dir) + strlen(name) + 2;
+	char *path;
+
+	path = malloc(len);
+	if (path)
+		paste(path, len, dir, name);
+
+	return path;
+}
+
+/* Remember the first error, for rsync() to report when it is done */
+static int failed(int *err)
+{
+	if (!*err)
+		*err = errno;
+
+	return 1;
+}
+
+/* Creates dir/name @mode, returns the path in a malloc()'ed string */
+static char *mdir(char *dir, char *name, struct stat *st, int opt)
+{
+	char *path;
+
+	path = join(dir, name);
+	if (!path)
+		return NULL;
 
 	/* Same as in copy(), do not descend into a stale link. */
-	if ((opt & LITE_FOPT_RSYNC_LINKS) && islink(buf))
-		unlink(buf);
+	if ((opt & LITE_FOPT_RSYNC_LINKS) && islink(path))
+		unlink(path);
 
-	if (mkdir(buf, st->st_mode)) {
-		if (EEXIST != errno)
-			return 1;
+	if (mkdir(path, st->st_mode)) {
+		if (EEXIST != errno) {
+			int saved = errno;
+
+			free(path);
+			errno = saved;
+			return NULL;
+		}
 
 		errno = 0;
 	}
 
-	return 0;
+	return path;
 }
 
 
@@ -291,12 +330,9 @@ static int prune(char *dst, char **new_files, int new_num)
 
 		for (i = 0; i < num; i++) {
 			if (!find(files[i], new_files, new_num)) {
-				char *name;
-				size_t len = strlen(files[i]) + 2 + strlen(dst);
+				char *name = join(dst, files[i]);
 
-				name = malloc(len);
 				if (name) {
-					paste(name, len, dst, files[i]);
 					if (remove(name))
 						result++;
 					free(name);

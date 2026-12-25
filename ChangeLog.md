@@ -30,6 +30,10 @@ All notable changes to the project are documented in this file.
   each chunk, and returned success on read and write errors
 - Fix #21: build failure on systems without `fork()`, e.g., uClibc on
   ARMv7-M.  The library is now built without `runbg()` on such systems
+- Fix `rsync()` truncating paths longer than 255 characters, which could
+  copy the wrong file or directory and write one byte past a buffer.
+  There is no longer a limit on the path length.  Errors in
+  sub-directories are now also reported
 - Fix `copyfile()` not preserving the source file mode when the process
   umask is more restrictive
 - Fix `mkpath()`, and `fmkpath()`, not applying the given mode when the

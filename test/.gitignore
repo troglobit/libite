@@ -24,6 +24,7 @@
 /readn
 /rmrf
 /rsync
+/rsync-long
 /runbg
 /str
 /strmatch

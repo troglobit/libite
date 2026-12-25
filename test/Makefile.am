@@ -46,6 +46,7 @@ TESTS          += procval
 TESTS          += progress
 TESTS          += rmrf
 TESTS          += rsync
+TESTS          += rsync-long
 TESTS          += str
 TESTS          += strmatch
 TESTS          += systemf
@@ -63,3 +64,4 @@ endif
 
 check_PROGRAMS  = $(TESTS)
 copyfile_symlink_SOURCES = copyfile-symlink.c
+rsync_long_SOURCES       = rsync-long.c
