@@ -10,9 +10,17 @@ EXTRA_DIST     += data/lfile/services data/which/executable
 EXTRA_DIST     += data/which/executable-link data/which/regular
 EXTRA_DIST     += data/fgetkey/os-release
 
-CLEANFILES      = *~ *.trs *.log
+CLEANFILES      = *~ *.trs *.log data.stamp
 
-TESTS_ENVIRONMENT = ([ -d data ] || ln -sf $(srcdir)/data) &&
+# The tests look for their data in the current directory.  Link it in
+# once, before any test runs, so parallel tests do not race to do it.
+check_DATA      = data.stamp
+
+data.stamp:
+	[ -d data ] || $(LN_S) $(srcdir)/data data
+	touch $@
+
+$(TEST_LOGS): data.stamp
 
 clean-local:
 	-find -type l -name data -exec rm {} \;

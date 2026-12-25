@@ -4,6 +4,7 @@
 .deps/
 /chomp
 /copyfile
+/data.stamp
 /fcopyfile
 /copyfile-symlink
 /dir
