@@ -47,6 +47,7 @@ TESTS          += fslurp
 TESTS          += lfile
 TESTS          += makepath
 TESTS          += memsz
+TESTS          += mkparent
 TESTS          += path
 TESTS          += pid
 TESTS          += pidfile

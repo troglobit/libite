@@ -123,6 +123,34 @@ int makepath(const char *dir)
 }
 
 /**
+ * Create the directory a file is to be created in
+ * @param path  Path to a file, which does not have to exist
+ * @param mode  A mode_t mode to create directories with
+ *
+ * Like mkpath() for the directory part of @p path, everything before
+ * the last slash.  A @p path without a directory part needs nothing
+ * created, which is not an error.
+ *
+ * @returns POSIX OK(0) on success, otherwise -1 with @a errno set.
+ * @ingroup file
+ */
+int mkparent(const char *path, mode_t mode)
+{
+	int len;
+
+	if (!path) {
+		errno = EINVAL;
+		return -1;
+	}
+
+	len = dirlen(path);
+	if (!len)
+		return 0;
+
+	return mkpath(strndupa(path, len), mode);
+}
+
+/**
  * Local Variables:
  *  indent-tabs-mode: t
  *  c-file-style: "linux"

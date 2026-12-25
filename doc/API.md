@@ -247,6 +247,20 @@ parse simple line based files.
 
   > **Notice:** the swapped order of `pathname` and `mode`!
 
+- `mkparent(path, mode)`
+
+  Create the directory a file is to be created in, like `mkpath()` for
+  what precedes the last slash in `path`.  A `path` without a directory
+  part is not an error.
+
+  > **Note:** in Finit this returned nothing, now it returns what
+  > `mkpath()` does.  Finit used `dirname()`, so for a `path` ending
+  > with a slash, `/a/b/`, it created `/a`.  Now `/a/b` is created.
+  >
+  > In Infix it took only the path and worked out the mode from its own
+  > table of locations, with search permission added.  Do that before
+  > the call and pass the mode here.
+
 - `movefile(src, dst)`
 
   Like `copyfile()`, but renames `src` to `dst`, or recreates symlink
