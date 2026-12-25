@@ -176,6 +176,8 @@ int     pidfile       (const char *basename);
 int     pidfile_signal(const char *pidfile, int signal);
 pid_t   pidfile_read  (const char *pidfile);
 pid_t   pidfile_poll  (const char *pidfile);
+int     pid_alive     (pid_t pid);
+char   *pid_getnm  (pid_t pid, char *name, size_t len);
 
 void   *reallocarray(void *optr, size_t nmemb, size_t size);
 

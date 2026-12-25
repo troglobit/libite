@@ -44,6 +44,7 @@ TESTS          += fslurp
 TESTS          += lfile
 TESTS          += makepath
 TESTS          += path
+TESTS          += pid
 TESTS          += pidfile
 TESTS          += printhdr
 TESTS          += procval

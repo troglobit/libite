@@ -484,6 +484,15 @@ Processes
 
 PID files and running other programs.
 
+- `pid_alive(pid)`, `pid_getnm(pid, name, len)`
+
+  Check if a process is running, and get its name, from `/proc`.  With
+  `name` set to `NULL` the name is returned in a static buffer.
+
+  > **Note:** in Finit the name came from the first line of
+  > `/proc/PID/status`, where the kernel escapes some characters, e.g.,
+  > a newline.  It is now read as is from `/proc/PID/comm`.
+
 - `pidfile(name)`
 
   Create a daemon PID file using either the `name` as a full path, if
