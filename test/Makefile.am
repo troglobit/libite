@@ -33,14 +33,18 @@ TESTS          += printhdr
 TESTS          += procval
 TESTS          += progress
 TESTS          += rsync
-TESTS          += runbg
 TESTS          += str
 TESTS          += strmatch
 TESTS          += systemf
 TESTS          += touch
 TESTS          += tempfile
 TESTS          += which
+
+## Need fork()
+if HAVE_FORK
+TESTS          += runbg
 TESTS          += yorn
+endif
 
 check_PROGRAMS  = $(TESTS)
 copyfile_symlink_SOURCES = copyfile-symlink.c

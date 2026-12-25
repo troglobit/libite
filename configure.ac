@@ -13,6 +13,9 @@ AC_PROG_INSTALL
 m4_ifdef([AM_PROG_AR], [AM_PROG_AR])
 LT_INIT
 
+# No fork() on systems without an MMU, e.g., uClibc on ARMv7-M
+AC_CHECK_FUNCS([fork])
+
 # Check for Doxygen and enable its features.
 # For details, see m4/ax_prog_doxygen.m4 and
 # http://www.bioinf.uni-freiburg.de/~mmann/HowTo/automake.html#doxygenSupport
@@ -35,5 +38,6 @@ AC_ARG_WITH([symlink],
 AM_CONDITIONAL([ENABLE_DOXYGEN], [test "x${DX_FLAG_doc}"  = x1])
 AM_CONDITIONAL([ENABLE_HTML],    [test "x${DX_FLAG_html}" = x1])
 AM_CONDITIONAL([COMPAT_SYMLINK], [test "x$with_symlink"  != "xno"])
+AM_CONDITIONAL([HAVE_FORK],      [test "x$ac_cv_func_fork" = "xyes"])
 
 AC_OUTPUT

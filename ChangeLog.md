@@ -19,6 +19,8 @@ All notable changes to the project are documented in this file.
   when it is dangling or points to a directory
 - Fix #22: `fcopyfile()` truncated binary data at the first NUL byte in
   each chunk, and returned success on read and write errors
+- Fix #21: build failure on systems without `fork()`, e.g., uClibc on
+  ARMv7-M.  The library is now built without `runbg()` on such systems
 - Fix `copyfile()` not preserving the source file mode when the process
   umask is more restrictive
 - Fix `mkpath()`, and `fmkpath()`, not applying the given mode when the

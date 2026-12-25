@@ -264,7 +264,10 @@ Generic Functions
   Run a command in the background, after delay microseconds, essentially
   a background `execvp()` with a delay.  The function employs double-fork
   to prevent zombies and closes all open files, including stdio.
-  
+
+  Not available on systems without `fork()`, e.g., uClibc on a CPU with
+  no MMU.  The library is then built without it.
+
 ```C
     char *cmd[] = { "sh", "-c", "echo 'hej' >/tmp/foo", NULL};
 
