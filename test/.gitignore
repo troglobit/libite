@@ -5,6 +5,7 @@
 /chomp
 /copyfile
 /data.stamp
+/dirempty
 /fcopyfile
 /copyfile-symlink
 /dir

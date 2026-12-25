@@ -29,6 +29,7 @@ All notable changes to the project are documented in this file.
   - `memsz()` and `strtobytes()`, format and parse sizes in bytes
   - `below()` and `dirlen()`, check if a path is below a directory, and
     get the length of the directory part of a path
+  - `is_dir_empty()`, check if a directory is empty
 - Add `LITE_FOPT_RSYNC_LINKS` option to `rsync()`, recreates symlinks to
   files in the destination instead of copying what they point to
 - Document that `which()` and `whichp()` skip empty components in

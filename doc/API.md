@@ -184,6 +184,11 @@ parse simple line based files.
   is not `NULL`.  Works also for files in `/proc` and `/sys`, which
   report their size as zero.
 
+- `is_dir_empty(path)`
+
+  Check if `path` is a directory with nothing in it.  Returns 0 also
+  when `path` is not a directory, or cannot be read.
+
 - `lfopen(file, sep)`, `lfclose(lf)`
 
   LITE file API for parsing UNIX style configuration files like

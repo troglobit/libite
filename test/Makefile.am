@@ -31,6 +31,7 @@ TESTS          += copyfile
 TESTS          += fcopyfile
 TESTS          += copyfile-symlink
 TESTS          += dir
+TESTS          += dirempty
 TESTS          += fdperm
 TESTS          += fexist
 TESTS          += fgetkey
