@@ -28,18 +28,26 @@
 #include <termios.h>
 #include <unistd.h>
 
-static char rawgetch(void)
+/**
+ * Read one key from the terminal, without waiting for enter
+ *
+ * The key is read from stdin and not echoed.  When stdin is not a
+ * terminal this is the same as getchar().
+ *
+ * @returns The key, or @c EOF on end of file or error.
+ * @ingroup term
+ */
+int rawgetch(void)
 {
 	struct termios savemodes, modmodes;
-	char val;
+	int val;
 
 	if (!isatty(STDIN_FILENO))
 		return getchar();
 
 	/* Backup terminal settings. */
-	if (tcgetattr(STDIN_FILENO, &savemodes) < 0) {
-		return -1;
-	}
+	if (tcgetattr(STDIN_FILENO, &savemodes) < 0)
+		return EOF;
 
 	/* "stty cbreak -echo" */
 	modmodes = savemodes;
@@ -51,7 +59,7 @@ static char rawgetch(void)
 	/* Set terminal in raw mode. */
 	if (tcsetattr(STDIN_FILENO, TCSANOW, &modmodes) < 0) {
 		tcsetattr(STDIN_FILENO, TCSANOW, &savemodes);
-		return -1;
+		return EOF;
 	}
 
 	val = getchar();
@@ -75,7 +83,7 @@ static char rawgetch(void)
 int yorn(const char *fmt, ...)
 {
 	va_list ap;
-	char yorn;
+	int yorn;
 
 	va_start(ap, fmt);
 	vfprintf(stderr, fmt, ap);

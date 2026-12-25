@@ -675,6 +675,17 @@ Progress bars and yes-or-no prompts.
   Called multiple times with the same percentage value cause spinner to
   spin.
 
+- `rawgetch()`
+
+  Read one key from the terminal, without waiting for enter and without
+  echo.  Returns the key, or `EOF`.  When stdin is not a terminal it is
+  the same as `getchar()`.
+
+  > **Note:** this replaces the two copies in Infix.  Like the one in
+  > `factory`, it returns `int`, with `EOF` on error and end of file.
+  > The one in `bin` returned `char`, with -1 for both.  Both failed
+  > when stdin was not a terminal, this one reads from it anyway.
+
 - `yorn(fmt, ...)`
 
   Pose a question to user, appended with `(y/N)?`, returns `TRUE` for

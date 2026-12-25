@@ -54,6 +54,7 @@ TESTS          += pidfile
 TESTS          += printhdr
 TESTS          += procval
 TESTS          += progress
+TESTS          += rawgetch
 TESTS          += rmrf
 TESTS          += rsync
 TESTS          += rsync-long

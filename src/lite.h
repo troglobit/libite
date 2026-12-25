@@ -203,6 +203,7 @@ int     telnet_session (int addr, short port, char *script[], FILE *output);
 
 int     touchf         (const char *fmt, ...) __attribute__ ((format (printf, 1, 2)));
 
+int     rawgetch   (void);
 int     yorn       (const char *fmt, ...) __attribute__ ((format (printf, 1, 2)));
 
 char   *which      (const char *cmd);
