@@ -118,6 +118,8 @@ const char *basenm (const char *path);
 int     paste      (char *buf, size_t len, const char *dir, const char *file);
 int     rmrf       (const char *path);
 int     rmcontents (const char *path);
+int     fdperm     (int fd, mode_t mode, uid_t uid, gid_t gid);
+int     dirperm    (const char *path, mode_t mode, uid_t uid, gid_t gid);
 
 FILE   *vfopenf    (const char *mode, const char *fmt, va_list ap);
 FILE   *fopenf     (const char *mode, const char *fmt, ...) __attribute__ ((format (printf, 2, 3)));

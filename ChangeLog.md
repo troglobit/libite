@@ -17,6 +17,7 @@ All notable changes to the project are documented in this file.
   - `unquote()`, `fgetkey()`, and `fgetval()`, for `key=value` text
   - `systemv()`, `systemv_silent()`, and `fsystemv()`, run a command
     without a shell
+  - `fdperm()` and `dirperm()`, set mode and owner only when they differ
 - Add `LITE_FOPT_RSYNC_LINKS` option to `rsync()`, recreates symlinks to
   files in the destination instead of copying what they point to
 - Document that `which()` and `whichp()` skip empty components in

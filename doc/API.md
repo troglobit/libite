@@ -87,6 +87,18 @@ parse simple line based files.
   Like `copyfile()` but uses already open `FILE *` pointers.  Copies
   from current file positions to current file positions until EOF.
 
+- `fdperm(fd, mode, uid, gid)`, `dirperm(path, mode, uid, gid)`
+
+  Set mode and owner of an open file, or of a directory.  Use mode 0 to
+  keep the mode, and -1 to keep the owner or the group.  Only what
+  differs is changed, so a file that already is as requested is never
+  touched.  `dirperm()` does not follow a symlink at `path`.
+
+  > **Note:** unlike in Finit, the mode is set again after a change of
+  > owner or group, which may clear the set-user-ID and set-group-ID
+  > bits.  `dirperm()` opens the directory, so it fails with `EACCES`
+  > on a directory the caller cannot read, same as in Finit.
+
 - `fexist(file)`
 
   Check for the existence of a file, returns True(1) or False(0).
