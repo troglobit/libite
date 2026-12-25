@@ -303,6 +303,14 @@ parse simple line based files.
   with the `dst` name.  On successful operation the source is removed
   and the function returns POSIX OK (0).
 
+  To another file system the file is copied, with the modification
+  time of the original, and its owner and group when that is allowed.
+  Only then does the copy get any set-user-ID and set-group-ID bits,
+  like `mv(1)`.  What is at the destination is replaced, as with a
+  rename, also if it is a symlink, and not until the copy is complete.
+  If the move fails, both source and destination are as they were.  A
+  directory can only be moved within a file system.
+
 - `paste(buf, len, dir, file)`
 
   Join a directory and a file name with exactly one slash between them,

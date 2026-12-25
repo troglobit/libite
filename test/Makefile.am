@@ -35,6 +35,7 @@ TESTS          += copyfile-symlink
 TESTS          += copyfile-same
 TESTS          += copyfile-nosuid
 TESTS          += copyfile-nofollow
+TESTS          += movefile
 TESTS          += dir
 TESTS          += dirempty
 TESTS          += fdperm

@@ -31,6 +31,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <stdlib.h>
+#include <time.h>
 #include "lite.h"
 
 /* Tests if dst is a directory, if so, reallocates dst and appends src filename returning 1 */
@@ -150,6 +151,152 @@ static void set_mtime(int in, int out)
 	futimens(out, tv);
 }
 
+/*
+ * The copy itself.  With @owner the copy also gets the owner and group
+ * of @src, and only if that works any set-user-ID and set-group-ID
+ * bits, for movefile().  A symlink stays ours, its owner matters
+ * little and there is no way to set it without looking the name up
+ * again.
+ *
+ * With @owner @dst is also the name of the copy, and it must not exist.
+ * A directory by that name is in the way, not a place to put the copy.
+ */
+static ssize_t copy(const char *src, const char *dst, int len, int opt, int owner,
+		    copyfile_cb_t cb, void *arg)
+{
+	int nofollow = opt & LITE_FOPT_NOFOLLOW ? O_NOFOLLOW : 0;
+	int sym = (opt & LITE_FOPT_COPYFILE_SYM) != 0;
+	int keep_mtim = (opt & LITE_FOPT_KEEP_MTIME) != 0;
+	int in, out, dir = AT_FDCWD, saved_errno = 0;
+	struct stat st, dt;
+	const char *name;
+	ssize_t size = 0;
+	char *buffer;
+	mode_t mode;
+	size_t num;
+
+	errno = 0;
+
+	buffer = malloc(BUFSIZ);
+	if (!buffer)
+		return 0;
+
+	/* A symlink to recreate is the one thing we do not want opened */
+	in = open(src, O_RDONLY | (sym ? O_NOFOLLOW : 0));
+	if (in < 0) {
+		saved_errno = errno;
+		if (sym ? lstat(src, &st) : stat(src, &st)) {
+			saved_errno = errno;
+			size = -1;
+			goto exit;
+		}
+
+		if (!sym || !S_ISLNK(st.st_mode))
+			goto exit;
+
+		saved_errno = 0;
+		size = readlink(src, buffer, BUFSIZ);
+		if (size > 0) {
+			if (size >= (ssize_t)BUFSIZ) {
+				saved_errno = ENOBUFS;
+				size = -1;
+			} else {
+				buffer[size] = 0;
+				name = owner ? dst : target(src, dst, nofollow, &dir);
+				size = !symlinkat(buffer, dir, name);
+				if (!size)
+					saved_errno = errno;
+				else if (keep_mtim) {
+					struct timespec tv[2] = { st.st_atim, st.st_mtim };
+
+					utimensat(dir, name, tv, AT_SYMLINK_NOFOLLOW);
+				}
+			}
+		} else
+			saved_errno = errno;
+
+		/* Don't fall back to copy, that is a potentially
+		 * dangerous race condition, see CWE-367. */
+		goto exit;
+	}
+
+	if (fstat(in, &st)) {
+		saved_errno = errno;
+		size = -1;
+		goto close_in;
+	}
+
+	if (S_ISDIR(st.st_mode)) {
+		saved_errno = EISDIR;	/* Error: source is a directory */
+		goto close_in;
+	}
+
+	/* 0: copy entire file */
+	if (len == 0)
+		num = st.st_size;
+	else
+		num = (size_t)len;
+
+	name = owner ? dst : target(src, dst, nofollow, &dir);
+
+	/* Opening the destination would empty the source */
+	if (!fstatat(dir, name, &dt, 0) && dt.st_dev == st.st_dev && dt.st_ino == st.st_ino) {
+		saved_errno = EINVAL;
+		goto close_in;
+	}
+
+	mode = st.st_mode & 07777;
+	if (opt & LITE_FOPT_NOSUID)
+		mode &= ~(S_ISUID | S_ISGID);
+
+	/*
+	 * For a move the file must be new, we are about to give it away.
+	 * Until then it is ours, so it is for us only.
+	 */
+	if (owner)
+		out = openat(dir, name, O_WRONLY | O_CREAT | O_EXCL | nofollow, mode & 0700);
+	else
+		out = openat(dir, name, O_WRONLY | O_CREAT | O_TRUNC | nofollow, mode);
+	if (out < 0) {
+		saved_errno = errno;
+		goto close_in;
+	}
+
+	/* open(2) applies umask, we want the source file mode */
+	if (!owner && fchmod(out, mode)) {
+		saved_errno = errno;
+		size = -1;
+		goto close_out;
+	}
+
+	size = do_copy(in, out, num, buffer, BUFSIZ, cb, arg);
+	if (size < 0) {
+		saved_errno = errno;
+		goto close_out;
+	}
+
+	/* The mode last, a write and a change of owner both clear the bits */
+	if (owner)
+		fchmod(out, fchown(out, st.st_uid, st.st_gid) ? mode : st.st_mode & 07777);
+	if (keep_mtim)
+		set_mtime(in, out);
+
+close_out:
+	if (close(out) && size >= 0) {
+		saved_errno = errno;
+		size = -1;
+	}
+close_in:
+	close(in);
+exit:
+	if (dir >= 0)
+		close(dir);
+	free(buffer);
+	errno = saved_errno;
+
+	return size;
+}
+
 /**
  * Copy a file to another.
  * @param src Full path name to source file.
@@ -200,7 +347,7 @@ static void set_mtime(int in, int out)
  */
 ssize_t copyfile(const char *src, const char *dst, int len, int opt)
 {
-	return copyfilecb(src, dst, len, opt, NULL, NULL);
+	return copy(src, dst, len, opt, 0, NULL, NULL);
 }
 
 /**
@@ -229,124 +376,103 @@ ssize_t copyfile(const char *src, const char *dst, int len, int opt)
  */
 ssize_t copyfilecb(const char *src, const char *dst, int len, int opt, copyfile_cb_t cb, void *arg)
 {
-	int nofollow = opt & LITE_FOPT_NOFOLLOW ? O_NOFOLLOW : 0;
-	int sym = (opt & LITE_FOPT_COPYFILE_SYM) != 0;
-	int keep_mtim = (opt & LITE_FOPT_KEEP_MTIME) != 0;
-	int in, out, dir = AT_FDCWD, saved_errno = 0;
-	struct stat st, dt;
-	const char *name;
-	ssize_t size = 0;
-	char *buffer;
-	mode_t mode;
-	size_t num;
+	return copy(src, dst, len, opt, 0, cb, arg);
+}
 
-	errno = 0;
+/* Something nobody can guess, or at least nobody outside this system */
+static unsigned int entropy(void)
+{
+	unsigned int val = 0;
+	struct timespec ts;
+	int fd;
 
-	buffer = malloc(BUFSIZ);
-	if (!buffer)
-		return 0;
-
-	/* A symlink to recreate is the one thing we do not want opened */
-	in = open(src, O_RDONLY | (sym ? O_NOFOLLOW : 0));
-	if (in < 0) {
-		saved_errno = errno;
-		if (sym ? lstat(src, &st) : stat(src, &st)) {
-			saved_errno = errno;
-			size = -1;
-			goto exit;
-		}
-
-		if (!sym || !S_ISLNK(st.st_mode))
-			goto exit;
-
-		saved_errno = 0;
-		size = readlink(src, buffer, BUFSIZ);
-		if (size > 0) {
-			if (size >= (ssize_t)BUFSIZ) {
-				saved_errno = ENOBUFS;
-				size = -1;
-			} else {
-				buffer[size] = 0;
-				name = target(src, dst, nofollow, &dir);
-				size = !symlinkat(buffer, dir, name);
-				if (!size)
-					saved_errno = errno;
-				else if (keep_mtim) {
-					struct timespec tv[2] = { st.st_atim, st.st_mtim };
-
-					utimensat(dir, name, tv, AT_SYMLINK_NOFOLLOW);
-				}
-			}
-		} else
-			saved_errno = errno;
-
-		/* Don't fall back to copy, that is a potentially
-		 * dangerous race condition, see CWE-367. */
-		goto exit;
+	fd = open("/dev/urandom", O_RDONLY | O_CLOEXEC);
+	if (fd >= 0) {
+		if (read(fd, &val, sizeof(val)) != sizeof(val))
+			val = 0;
+		close(fd);
 	}
 
-	if (fstat(in, &st)) {
-		saved_errno = errno;
-		size = -1;
-		goto close_in;
+	if (!val) {
+		clock_gettime(CLOCK_MONOTONIC, &ts);
+		val = ts.tv_nsec ^ ts.tv_sec ^ getpid();
+	}
+
+	return val;
+}
+
+/* Remove a failed copy, the reason it failed is what the caller wants */
+static void undo(const char *path)
+{
+	int saved = errno;
+
+	unlink(path);
+	errno = saved;
+}
+
+/*
+ * Move to another file system.  The copy is ours, and a set-user-ID
+ * program of someone else must not become one of ours.  So the bits
+ * are left out, and put back only if the owner could be as well.
+ *
+ * Like rename() this replaces what is at @dst, it does not write to it,
+ * and only when all of the copy is in place.  Until then the copy has a
+ * name of its own, and if anything fails @dst is as it was.
+ */
+static int move_copy(const char *src, const char *dst)
+{
+	int opt = LITE_FOPT_COPYFILE_SYM | LITE_FOPT_KEEP_MTIME | LITE_FOPT_NOSUID | LITE_FOPT_NOFOLLOW;
+	int try = 0, result;
+	struct stat st, dt;
+	size_t len;
+	char *tmp;
+
+	if (lstat(src, &st))
+		return 1;
+
+	if (!lstat(dst, &dt)) {
+		/* The same file by another way in, e.g., a bind mount */
+		if (dt.st_dev == st.st_dev && dt.st_ino == st.st_ino) {
+			errno = EINVAL;
+			return 1;
+		}
+		if (S_ISDIR(dt.st_mode))
+			st.st_mode = dt.st_mode;
 	}
 
 	if (S_ISDIR(st.st_mode)) {
-		saved_errno = EISDIR;	/* Error: source is a directory */
-		goto close_in;
+		errno = EISDIR;
+		return 1;
 	}
 
-	/* 0: copy entire file */
-	if (len == 0)
-		num = st.st_size;
-	else
-		num = (size_t)len;
+	len = strlen(dst) + 16;
+	tmp = malloc(len);
+	if (!tmp)
+		return 1;
 
-	name = target(src, dst, nofollow, &dir);
+	/*
+	 * A name next to @dst that is not taken, the copy insists on that.
+	 * Nobody should be able to guess it and get in the way.
+	 */
+	do {
+		snprintf(tmp, len, "%s.%08x", dst, entropy());
+		errno = 0;
+		copy(src, tmp, 0, opt, 1, NULL, NULL);
+	} while (errno == EEXIST && ++try < 10);
 
-	/* Opening the destination would empty the source */
-	if (!fstatat(dir, name, &dt, 0) && dt.st_dev == st.st_dev && dt.st_ino == st.st_ino) {
-		saved_errno = EINVAL;
-		goto close_in;
+	if (errno) {
+		if (errno != EEXIST)
+			undo(tmp);
+		result = 1;
+	} else if (rename(tmp, dst)) {
+		undo(tmp);
+		result = 1;
+	} else {
+		result = remove(src);
 	}
+	free(tmp);
 
-	mode = st.st_mode & 07777;
-	if (opt & LITE_FOPT_NOSUID)
-		mode &= ~(S_ISUID | S_ISGID);
-
-	out = openat(dir, name, O_WRONLY | O_CREAT | O_TRUNC | nofollow, mode);
-	if (out < 0) {
-		saved_errno = errno;
-		goto close_in;
-	}
-
-	/* open(2) applies umask, we want the source file mode */
-	if (fchmod(out, mode)) {
-		saved_errno = errno;
-		size = -1;
-		goto close_out;
-	}
-
-	size = do_copy(in, out, num, buffer, BUFSIZ, cb, arg);
-	if (size < 0)
-		saved_errno = errno;
-	else if (keep_mtim)
-		set_mtime(in, out);
-
-close_out:
-	if (close(out) && size >= 0) {
-		saved_errno = errno;
-		size = -1;
-	}
-close_in:
-	close(in);
-exit:
-	if (dir >= 0)
-		close(dir);
-	free(buffer);
-	errno = saved_errno;
-
-	return size;
+	return result;
 }
 
 /**
@@ -362,6 +488,17 @@ exit:
  * whereas the @p dst argument may only be a directory, in which case
  * the same file name from @p src is used.
  *
+ * To another file system the file is copied, and then @p src is
+ * removed.  The copy gets the modification time of @p src, and its
+ * owner and group when we are allowed to set them.  Only then does it
+ * get any set-user-ID and set-group-ID bits, as with mv(1).  A symlink
+ * is moved as a symlink, which becomes ours.
+ *
+ * What is at @p dst is replaced, like rename() does, also if it is a
+ * symlink, and not until the copy is complete.  If the move fails both
+ * @p src and @p dst are as they were.  A directory can only be renamed,
+ * to another file system it fails with @c EISDIR.
+ *
  * @returns POSIX OK(0), or non-zero with @a errno set.
  * @ingroup file
  */
@@ -374,16 +511,10 @@ int movefile(const char *src, const char *dst)
 	isdir = adjust_target(src, &dest);
 
 	if (rename(src, dest)) {
-		if (errno == EXDEV) {
-			errno = 0;
-			copyfile(src, dest, 0, 1);
-			if (errno)
-				result = 1;
-			else
-				result = remove(src);
-		} else {
+		if (errno == EXDEV)
+			result = move_copy(src, dest);
+		else
 			result = 1;
-		}
 	}
 
 	if (isdir)

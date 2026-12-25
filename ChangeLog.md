@@ -64,6 +64,13 @@ All notable changes to the project are documented in this file.
   one name, each on top of the one before.  The destination is now
   created as a directory.  If a file is in the way, `rsync()` fails
   with `ENOTDIR`
+- Fix `movefile()` to another file system.  A set-user-ID program that
+  root moved became set-user-ID root.  The copy now gets the owner and
+  group of the original, and the set-user-ID and set-group-ID bits only
+  when that worked, like `mv(1)`.  It also keeps the modification time,
+  and replaces a symlink at the destination where it used to write to
+  what the symlink pointed to.  A file at the destination is replaced
+  when the copy is complete, a failed move used to leave it cut short
 - Fix `copyfile()` emptying a file that was copied onto itself, it now
   fails with `EINVAL`.  The same applied to `rsync()` of a directory
   onto itself
