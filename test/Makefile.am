@@ -45,6 +45,7 @@ TESTS          += fsendfile
 TESTS          += fslurp
 TESTS          += lfile
 TESTS          += makepath
+TESTS          += memsz
 TESTS          += path
 TESTS          += pid
 TESTS          += pidfile

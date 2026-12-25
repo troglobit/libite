@@ -438,6 +438,32 @@ Trim, match, convert, and safely copy strings.
   `false`, `off`, and `0` give 0.  Anything else, also `NULL`, gives
   `defval`.  Case sensitive.
 
+- `memsz(sz, buf, len)`
+
+  Format a size in bytes for people to read, with one decimal and a
+  unit, k, M, G, or T, in multiples of 1024.  E.g., 1536 is `1.5k`.
+  Returns `buf`.
+
+  > **Note:** in Finit a size of zero gave `--.--`, now it gives `0.0k`.
+  > The decimal was the remainder divided by 102, which could come out
+  > as two digits, `1.10G` for just below 2 GiB.  It is now a true
+  > tenth, rounded down, so that is `1.9G`, and other sizes may differ
+  > by one in the decimal.  Sizes from 1024 GiB are given in T, they
+  > used to be given in G.
+
+- `strtobytes(arg)`
+
+  Parse a size in bytes with an optional unit: k, M, G, or T for
+  multiples of 1000, and Ki, Mi, Gi, or Ti for multiples of 1024.
+  Returns -1 with `errno` set if `arg` is not a size, or is too large.
+
+  > **Note:** in Finit this returned `int`, so anything from 3G and up
+  > overflowed, now it returns `long long`.  The argument is `const`
+  > and no longer modified.  New are the T unit, the units for
+  > multiples of 1024, and `errno` on error.  Text after the unit, as
+  > in `1MB`, was ignored and now is an error.  So are the empty string
+  > and a unit without a number, which gave 0.
+
 - `strtrim(str)`
 
   Trims a string from any leading and trailing white-space, returns the

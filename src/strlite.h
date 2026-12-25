@@ -83,6 +83,8 @@ long long strtonum (const char *numstr, long long minval, long long maxval, cons
 
 char   *strtrim    (char *str);
 int     istrue     (const char *arg, int defval);
+char   *memsz      (uint64_t sz, char *buf, size_t len);
+long long strtobytes(const char *arg);
 
 /**
  * Convert string to natural number (0-2147483647)

@@ -22,6 +22,7 @@
 /istrue
 /lfile
 /makepath
+/memsz
 /path
 /pid
 /pidfile
