@@ -89,6 +89,7 @@ isescaped(const char *sp, const char *p, int esc)
  * read from @a fp.
  *
  * @returns the line read from @a fp, or @c NULL on EOF or error.
+ * @ingroup file
  */
 char *
 fparseln(FILE *fp, size_t *size, size_t *lineno, const char str[3], int flags)

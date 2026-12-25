@@ -39,6 +39,11 @@ extern "C"
 #ifndef LIBITE_STRNDUPA_H_
 #define LIBITE_STRNDUPA_H_
 
+/**
+ * @addtogroup str
+ * @{
+ */
+
 #if !defined(HAVE_STRNDUPA)
 #if defined(strndupa)
 #define HAVE_STRNDUPA	1
@@ -74,3 +79,5 @@ extern "C"
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

@@ -39,6 +39,7 @@
  * that are not @c NUL terminated.
  *
  * @returns -1 on error, otherwise the index to the matching string.
+ * @ingroup str
  */
 int strnmatch(const char *str, const char **list, size_t num)
 {
@@ -70,6 +71,7 @@ int strnmatch(const char *str, const char **list, size_t num)
  * that is not possible, we recommend using strnmatch() instead.
  *
  * @returns -1 on error, otherwise the index to the matching string.
+ * @ingroup str
  */
 int strmatch(const char *str, const char **list)
 {

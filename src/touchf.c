@@ -40,6 +40,7 @@
  *
  * @returns Upon successful completion touchf() returns POSIX OK(0),
  * otherwise, -1 is returned and @a errno is set to indicate error.
+ * @ingroup file
  */
 int touchf(const char *fmt, ...)
 {

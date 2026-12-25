@@ -36,6 +36,7 @@
  *
  * @returns same as remove(3), with an extra @a errno, @c ENOBUFS if
  * alloca() fails to get a temporary buffer for composing the file name.
+ * @ingroup file
  */
 int fremove(const char *fmt, ...)
 {

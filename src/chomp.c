@@ -34,6 +34,7 @@
  *
  * @returns @a str, or @c NULL with @a errno set, if @a str is not a valid pointer.
  * @exception EINVAL if the input argument is not a valid pointer.
+ * @ingroup str
  */
 char *chomp(char *str)
 {

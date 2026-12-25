@@ -40,6 +40,7 @@
  * directory, the call fails with @c ENOTDIR.
  *
  * @returns POSIX OK(0) on success, otherwise -1 with @a errno set.
+ * @ingroup file
  */
 int mkpath(const char *dir, mode_t mode)
 {
@@ -74,6 +75,7 @@ int mkpath(const char *dir, mode_t mode)
  * @note Notice the swapped arguments, compared to mkpath()!
  *
  * @returns POSIX OK(0) on success, otherwise -1 with @a errno set.
+ * @ingroup file
  */
 int fmkpath(mode_t mode, const char *fmt, ...)
 {
@@ -113,6 +115,7 @@ int fmkpath(mode_t mode, const char *fmt, ...)
  * @exception ENOMEM when it fails allocating temporary memory.
  *
  * For other error codes see the mkdir(2) syscall description.
+ * @ingroup file
  */
 int makepath(const char *dir)
 {

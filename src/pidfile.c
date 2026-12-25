@@ -68,6 +68,7 @@ extern char *__progname;
  * case it is interpreted as the absolute path to the PID file.
  *
  * @returns POSIX OK(0) on success, otherwise non-zero on error.
+ * @ingroup proc
  */
 int pidfile(const char *basename)
 {

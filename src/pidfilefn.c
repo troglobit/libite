@@ -45,6 +45,7 @@ extern char *chomp(char *str);
  *
  * @exception EINVAL on invalid @p pidfile, or
  * @exception ENOENT when @p pidfile does not exist.
+ * @ingroup proc
  */
 pid_t pidfile_read(const char *pidfile)
 {
@@ -85,6 +86,7 @@ pid_t pidfile_read(const char *pidfile)
  * span the file is read and its PID contents returned.
  *
  * @returns The PID read from @p pidfile, or zero on timeout.
+ * @ingroup proc
  */
 pid_t pidfile_poll(const char *pidfile)
 {
@@ -110,6 +112,7 @@ pid_t pidfile_poll(const char *pidfile)
  * returns -1, the @p pidfile is removed.
  *
  * @returns POSIX OK(0) on success, non-zero otherwise.
+ * @ingroup proc
  */
 int pidfile_signal(const char *pidfile, int signal)
 {

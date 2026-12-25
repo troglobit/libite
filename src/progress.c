@@ -62,6 +62,7 @@ static char spinner(char *style)
  *
  * If the output TTY cannot interpret control characters, like `\r`, it
  * is advised to instead used the progress_simple() function.
+ * @ingroup term
  */
 void progress(int percent, int max_width)
 {
@@ -95,6 +96,7 @@ void progress(int percent, int max_width)
 /**
  * Alternative progress bar on systems where progress() doesn't work
  * @param percent  Start first call with this set to 0, end with 100
+ * @ingroup term
  */
 void progress_simple(int percent)
 {

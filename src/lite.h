@@ -33,6 +33,31 @@
  * library are available at https://github.com/troglobit/libite/
  */
 
+/**
+ * @defgroup file     Files and Directories
+ * @brief Copy, move, create, remove, and check files and directories, and
+ * parse simple line based files.
+ *
+ * @defgroup procval  Reading and Writing Values
+ * @brief Read and write strings and integers in one go, e.g., files in /proc
+ * and /sys.
+ *
+ * @defgroup str      Strings
+ * @brief Trim, match, convert, and safely copy strings.
+ *
+ * @defgroup proc     Processes
+ * @brief PID files and running other programs.
+ *
+ * @defgroup term     Terminal
+ * @brief Screen control, progress bars, and yes-or-no prompts.
+ *
+ * @defgroup net      Networking
+ * @brief Interface setup and a small telnet client.
+ *
+ * @defgroup misc     Macros and Memory
+ * @brief Bit and array helper macros, and reallocarray().
+ */
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -52,6 +77,11 @@ extern "C"
 #include <unistd.h>
 #include "strlite.h"
 
+/**
+ * @addtogroup file
+ * @{
+ */
+
 /*
  * fparseln() specific operation flags.
  */
@@ -68,6 +98,8 @@ extern "C"
 #define LITE_FOPT_COPYFILE_SYM  0x01	/**< Recreate symlink or follow to copy target */
 #define LITE_FOPT_KEEP_MTIME    0x02	/**< Preserve modification time */
 #define LITE_FOPT_RSYNC_LINKS   0x04	/**< Recreate symlinks to files instead of copying their target */
+
+/** @} */
 
 typedef struct lfile lfile_t;		/**< Opqaue context struct for lfile APIs */
 typedef struct sdbuf sdbuf_t;		/**< Opqaue context struct for telnet APIs */
@@ -144,6 +176,11 @@ int     yorn       (const char *fmt, ...) __attribute__ ((format (printf, 1, 2))
 
 char   *which      (const char *cmd);
 int     whichp     (const char *cmd);
+
+/**
+ * @addtogroup file
+ * @{
+ */
 
 #ifndef touch
 #include <sys/stat.h>		/* utimensat() */
@@ -223,6 +260,13 @@ static inline int erase(const char *path)
 # define S_ISEXEC(m) (((m) & S_IXUSR) == S_IXUSR)
 #endif
 
+/** @} */
+
+/**
+ * @addtogroup misc
+ * @{
+ */
+
 /* Unline isset(), setbit() et al, these work with integers/shorts/longwords/etc. */
 #ifndef ISCLR
 #define ISCLR(word,bit)   ((word &   (1 << (bit)) ? 0 : 1)) /**< Is bit cleared in word? */
@@ -245,8 +289,11 @@ static inline int erase(const char *path)
 #define NELEMS(array) (sizeof(array) / sizeof(array[0]))    /**< Number of elements in array. */
 #endif
 
+/** @} */
+
 /**
  * Does directory end with a slash?
+ * @ingroup file
  * @param dir  Path string to check.
  *
  * @returns @c TRUE(1) or @c FALSE(0)

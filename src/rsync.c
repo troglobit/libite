@@ -79,6 +79,7 @@ static int set_mtime(char *fn, struct stat *st);
  *
  * Returns:
  * POSIX OK(0), or non-zero with @a errno set on error.
+ * @ingroup file
  */
 int rsync(char *src, char *dst, int opt, int (*filter)(const char *file))
 {

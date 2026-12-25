@@ -40,6 +40,7 @@
  * @param size   Size of each element, in bytes
  *
  * @returns A pointer to the new array, or @c NULL on error.
+ * @ingroup misc
  */
 void *reallocarray(void *optr, size_t nmemb, size_t size)
 {

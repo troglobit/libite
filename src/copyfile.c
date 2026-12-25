@@ -146,6 +146,7 @@ static void set_mtime(int in, int out)
  * @a errno set.  See exceptions, below.
  *
  * @exception EISDIR if @a src is a directory, since copyfile() is not recursive.
+ * @ingroup file
  */
 ssize_t copyfile(const char *src, const char *dst, int len, int opt)
 {
@@ -265,6 +266,7 @@ exit:
  * the same file name from @p src is used.
  *
  * @returns POSIX OK(0), or non-zero with @a errno set.
+ * @ingroup file
  */
 int movefile(const char *src, const char *dst)
 {
@@ -299,6 +301,7 @@ int movefile(const char *src, const char *dst)
  * @param dst Destination FILE.
  *
  * @returns POSIX OK(0), or non-zero with @a errno set on error.
+ * @ingroup file
  */
 int fcopyfile(FILE *src, FILE *dst)
 {

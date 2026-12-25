@@ -53,6 +53,7 @@ static char *strip_args(char *path)
  * directory.  To search it, list it, e.g., as ".".
  *
  * @returns A malloc()'ed path to @a cmd on success, or @c NULL.
+ * @ingroup file
  */
 char *which(const char *cmd)
 {
@@ -124,6 +125,7 @@ char *which(const char *cmd)
  * @param cmd  Command to look for in $PATH
  *
  * @returns @c TRUE(1) or @c FALSE(0) if @p cmd exists in $PATH.
+ * @ingroup file
  */
 int whichp(const char *cmd)
 {

@@ -40,6 +40,7 @@
  * returned in the input arguments to this function.
  *
  * If stdio is @a not a TTY, then a default 24x80 is returned.
+ * @ingroup term
  */
 void initscr(int *row, int *col)
 {

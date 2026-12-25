@@ -41,6 +41,7 @@
  * @param file File to look for, with full path.
  *
  * @returns @c TRUE(1) if the @a file exists, otherwise @c FALSE(0).
+ * @ingroup file
  */
 int fexist(const char *file)
 {
@@ -64,6 +65,7 @@ int fexist(const char *file)
  * buffer.
  *
  * @returns @c TRUE(1) if the @a file exists, otherwise @c FALSE(0).
+ * @ingroup file
  */
 int fexistf(const char *fmt, ...)
 {

@@ -30,6 +30,11 @@ extern "C"
 #ifndef LIBITE_STRNLEN_H_
 #define LIBITE_STRNLEN_H_
 
+/**
+ * @addtogroup str
+ * @{
+ */
+
 #if !defined(HAVE_STRNLEN)
 #if defined(strnlen)
 #define HAVE_STRNLEN	1
@@ -45,7 +50,7 @@ extern "C"
  * Reimplementation of GLIBC strnlen()
  * @param str string to return length of
  * @param lim max number of bytes to read
- * @returns length of @p str in bytes, but at most @lim bytes.
+ * @returns length of @p str in bytes, but at most @p lim bytes.
  */
 static inline size_t xstrnlen(const char *str, size_t lim)
 {
@@ -63,3 +68,5 @@ static inline size_t xstrnlen(const char *str, size_t lim)
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

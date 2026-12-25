@@ -40,6 +40,7 @@
  * @returns If @p str is a valid, non-NULL string this function returns
  * the same string stripped from whitespace.  This function only returns
  * @c NULL if @p str itself is @c NULL.
+ * @ingroup str
  */
 char *strtrim(char *str)
 {

@@ -38,6 +38,7 @@
  * @returns Upon successful completion, popenf() returns a FILE pointer.
  * Otherwise, @c NULL is returned and @a errno is set to indicate the
  * error.
+ * @ingroup proc
  */
 FILE *popenf(const char *type, const char *fmt, ...)
 {

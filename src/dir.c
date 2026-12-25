@@ -78,6 +78,7 @@ static int matcher(const struct dirent *entry)
  *
  * @returns The number of files in @a list, zero if no matching files of
  * @a type, or non-zero on error with @a errno set.
+ * @ingroup file
  */
 int dir(const char *dir, const char *type, int (*filter) (const char *file), char ***list, int strip)
 {

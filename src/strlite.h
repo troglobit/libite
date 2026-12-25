@@ -36,6 +36,11 @@ extern "C"
 #ifndef LIBITE_STRING_H_
 #define LIBITE_STRING_H_
 
+/**
+ * @addtogroup str
+ * @{
+ */
+
 #include <stdint.h>    /* uint8_t, uint16_t, uint32_t, INT32_MAX, etc. */
 #include <string.h>
 #include <sys/param.h> /* MAX(), isset(), setbit(), TRUE, FALSE, et consortes. :-) */
@@ -148,3 +153,5 @@ static inline int string_case_compare(const char *a, const char *b)
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */

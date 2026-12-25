@@ -39,6 +39,7 @@
  * (unless dsize==0).
  *
  * @returns strlen(src); if retval >= dsize, truncation occurred.
+ * @ingroup str
  */
 size_t
 strlcpy(char *dst, const char *src, size_t dsize)

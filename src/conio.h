@@ -32,6 +32,11 @@ extern "C"
 #ifndef LIBITE_CONIO_H_
 #define LIBITE_CONIO_H_
 
+/**
+ * @addtogroup term
+ * @{
+ */
+
 #include <stdio.h>
 
 /** Attributes */
@@ -135,6 +140,8 @@ static inline void printheader(FILE *fp, const char *line, int nl)
 #ifdef __cplusplus
 }
 #endif
+
+/** @} */
 
 /**
  * Local Variables:

@@ -70,6 +70,7 @@ static char rawgetch(void)
  * input in the form of yes or no.
  *
  * @returns TRUE(1) or FALSE(0).  True if the answer is yes.
+ * @ingroup term
  */
 int yorn(const char *fmt, ...)
 {

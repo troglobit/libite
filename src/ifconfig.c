@@ -49,6 +49,7 @@ extern size_t strlcpy(char *dst, const char *src, size_t siz);
  * @param up      Control @c IFF_UP flag on interface
  *
  * @returns POSIX OK(0) on success, or non-zero on error.
+ * @ingroup net
  */
 int ifconfig(const char *ifname, const char *addr, const char *mask, int up)
 {

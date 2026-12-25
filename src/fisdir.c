@@ -36,6 +36,7 @@
  * @param path Path to file or directory
  *
  * @returns @c TRUE(1) if @p path exists and is a directory, otherwise @c FALSE(0).
+ * @ingroup file
  */
 int fisdir(const char *path)
 {

@@ -55,6 +55,7 @@ static FILE *fallback(void)
  * function defaults to call tmpfile() as a fallback.
  *
  * @returns An open @c FILE pointer, or @c NULL on error.
+ * @ingroup file
  */
 FILE *tempfile(void)
 {

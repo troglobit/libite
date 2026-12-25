@@ -47,6 +47,7 @@
  *
  * @returns The number of bytes copied.  If an error is detected -1 is
  * returned and @a errno will be set accordingly.
+ * @ingroup file
  */
 ssize_t fsendfile(FILE *src, FILE *dst, size_t len)
 {

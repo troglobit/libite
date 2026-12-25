@@ -40,6 +40,7 @@
  * For details, see readsnf().
  *
  * @returns same as readsnf().
+ * @ingroup procval
  */
 char *vreadsnf(char *line, size_t len, const char *fmt, va_list ap)
 {
@@ -70,6 +71,7 @@ char *vreadsnf(char *line, size_t len, const char *fmt, va_list ap)
  *
  * @returns On success, this function returns the @p line read from the
  * file, with any trailing '\n' chomp()ed out.  On error, @c NULL.
+ * @ingroup procval
  */
 char *readsnf(char *line, size_t len, const char *fmt, ...)
 {
@@ -104,6 +106,7 @@ static int wclose(FILE *fp, int rc)
  * @param fmt  Formatted string to be composed into a pathname.
  *
  * @returns result of operation, with @a errno set on error.
+ * @ingroup procval
  */
 int writesf(const char *str, const char *mode, const char *fmt, ...)
 {
@@ -121,6 +124,7 @@ int writesf(const char *str, const char *mode, const char *fmt, ...)
 
 /**
  * Same as readllf() except it takes a @a va_list argument.
+ * @ingroup procval
  */
 int vreadllf(long long *value, const char *fmt, va_list ap)
 {
@@ -142,6 +146,7 @@ int vreadllf(long long *value, const char *fmt, va_list ap)
  * @param fmt  Formatted string to be composed into a pathname.
  *
  * @returns result of operation, with @a errno set on error.
+ * @ingroup procval
  */
 int readllf(long long *value, const char *fmt, ...)
 {
@@ -163,6 +168,7 @@ int readllf(long long *value, const char *fmt, ...)
  * @param fmt  Formatted string to be composed into a pathname.
  *
  * @returns result of operation, with @a errno set on error.
+ * @ingroup procval
  */
 int readdf(int *value, const char *fmt, ...)
 {
@@ -193,6 +199,7 @@ int readdf(int *value, const char *fmt, ...)
  * @param fmt  Formatted string to be composed into a pathname.
  *
  * @returns result of operation, with @a errno set on error.
+ * @ingroup procval
  */
 int writellf(long long value, const char *mode, const char *fmt, ...)
 {
@@ -216,6 +223,7 @@ int writellf(long long value, const char *mode, const char *fmt, ...)
  * @param fmt  Formatted string to be composed into a pathname.
  *
  * @returns result of operation, with @a errno set on error.
+ * @ingroup procval
  */
 int writedf(int value, const char *mode, const char *fmt, ...)
 {

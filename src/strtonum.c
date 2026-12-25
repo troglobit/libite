@@ -70,6 +70,7 @@
  * is set, and @p errstrp points to an error message. @p *errstr* is set
  * to @c NULL on success; this fact can be used to differentiate a
  * successful return of 0 from an error.
+ * @ingroup str
  */
 long long
 strtonum(const char *numstr, long long minval, long long maxval,

@@ -36,6 +36,7 @@
  * See fopenf() for details.
  *
  * @returns a FILE pointer, or @c NULL on error.
+ * @ingroup file
  */
 FILE *vfopenf(const char *mode, const char *fmt, va_list ap)
 {
@@ -71,6 +72,7 @@ FILE *vfopenf(const char *mode, const char *fmt, va_list ap)
  * @returns Upon successful completion, fopenf() returns a FILE pointer.
  * Otherwise, @c NULL is returned and @a errno is set to indicate the
  * error.
+ * @ingroup file
  */
 FILE *fopenf(const char *mode, const char *fmt, ...)
 {

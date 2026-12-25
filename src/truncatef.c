@@ -38,6 +38,7 @@
  *
  * @returns Upon successful completion truncate() returns POSIX OK(0),
  * otherwise, -1 is returned and @a errno is set to indicate error.
+ * @ingroup file
  */
 int truncatef(off_t length, const char *fmt, ...)
 {

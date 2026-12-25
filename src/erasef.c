@@ -40,6 +40,7 @@
  *
  * @returns Upon successful completion erasef() returns POSIX OK(0),
  * otherwise, -1 is returned and @a errno is set to indicate the error.
+ * @ingroup file
  */
 int erasef(const char *fmt, ...)
 {

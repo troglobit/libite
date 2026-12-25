@@ -40,6 +40,7 @@
  * @returns If the command exits normally, the return code of the command
  * is returned.  Otherwise, if the command is signalled, the return code
  * is -1 and @a errno is set to @c EINTR.
+ * @ingroup proc
  */
 int systemf(const char *fmt, ...)
 {

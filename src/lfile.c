@@ -42,6 +42,7 @@ typedef struct lfile {
  * @param sep   Separator(s) to use in lftok()
  *
  * @returns Pointer to an @a lfile_t parser context, or @c NULL on error.
+ * @ingroup file
  */
 lfile_t *lfopen(const char *file, const char *sep)
 {
@@ -71,6 +72,7 @@ lfile_t *lfopen(const char *file, const char *sep)
 /**
  * Close a parser context.
  * @param lf: Pointer to @a lfile_t parser context from lfopen()
+ * @ingroup file
  */
 void lfclose(lfile_t *lf)
 {
@@ -88,6 +90,7 @@ void lfclose(lfile_t *lf)
  *
  * @returns Next token, read from file previously opened with lfopen(),
  * or @c NULL if EOF.
+ * @ingroup file
  */
 char *lftok(lfile_t *lf)
 {
@@ -127,6 +130,7 @@ char *lftok(lfile_t *lf)
  * lf->fp.
  *
  * @returns The value to @a key, or @c NULL if not found.
+ * @ingroup file
  */
 char *lfgetkey(lfile_t *lf, const char *key)
 {
@@ -152,6 +156,7 @@ char *lfgetkey(lfile_t *lf, const char *key)
  * integer value for the matching @a key, if found.
  *
  * @returns The positive integer value for @a key, or -1 if not found.
+ * @ingroup file
  */
 int lfgetint(lfile_t *lf, const char *key)
 {
@@ -173,6 +178,7 @@ int lfgetint(lfile_t *lf, const char *key)
  * lfclose().
  *
  * @returns The positive integer value for @a key, or -1 if not found.
+ * @ingroup file
  */
 int fgetint(const char *file, const char *sep, const char *key)
 {

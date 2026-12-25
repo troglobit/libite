@@ -42,6 +42,7 @@
  *
  * @returns on successful (first) fork(), this function returns POSIX
  * OK(0), otherwise -1 and @a errno is set to indicate the error.
+ * @ingroup proc
  */
 int runbg(char *const cmd[], int delay)
 {

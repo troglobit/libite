@@ -52,6 +52,7 @@ struct sdbuf {
  * @param port  Internet port number in network byte order
  *
  * @returns An @ref sdbuf_t socket buffer context.
+ * @ingroup net
  */
 sdbuf_t *telnet_open(int addr, short port)
 {
@@ -112,6 +113,7 @@ sdbuf_t *telnet_open(int addr, short port)
  * @param ctx  An @ref sdbuf_t socket buffer context
  *
  * @returns Always returns POSIX OK(0).
+ * @ingroup net
  */
 int telnet_close(sdbuf_t *ctx)
 {
@@ -170,6 +172,7 @@ static int wait_substr(sdbuf_t *ctx, char *str)
  * "assword: "with response "secret\n", concluded by @c NULL.
  *
  * @returns POSIX OK(0) or non-zero on error.
+ * @ingroup net
  */
 int telnet_expect(sdbuf_t *ctx, char *script[], FILE *output)
 {
@@ -291,6 +294,7 @@ int telnet_expect(sdbuf_t *ctx, char *script[], FILE *output)
  * output file.
  *
  * @returns POSIX OK(0), or non-zero with @a errno set on error.
+ * @ingroup net
  */
 int telnet_session(int addr, short port, char *script[], FILE *output)
 {
