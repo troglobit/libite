@@ -78,6 +78,41 @@ static int dirlens(void)
 	return result;
 }
 
+static int dirnames(void)
+{
+	struct { const char *path, *exp; } tc[] = {
+		{ "/etc/fstab",    "/etc"     },
+		{ "/usr/lib/",     "/usr/lib" },
+		{ "relative/file", "relative" },
+		{ "/fstab",        "/"        },
+		{ "/",             "/"        },
+		{ "fstab",         "."        },
+		{ "",              "."        },
+		{ NULL,            "."        },
+	};
+	char buf[32];
+	int result = 0;
+	char *dir;
+
+	for (size_t i = 0; i < NELEMS(tc); i++) {
+		dir = dirnm(buf, sizeof(buf), tc[i].path);
+		result += test(dir != buf || strcmp(buf, tc[i].exp), "dirnm(%s) is \"%s\"", tc[i].path ?: "NULL", tc[i].exp);
+	}
+
+	dir = dirnm(buf, 5, "/etc/fstab");
+	result += test(dir != buf || strcmp(buf, "/etc"), "dirnm() fills the buffer");
+
+	errno = 0;
+	dir = dirnm(buf, 4, "/etc/fstab");
+	result += test(dir || errno != ENAMETOOLONG || buf[0], "dirnm() fails with ENAMETOOLONG when the buffer is too small");
+
+	errno = 0;
+	dir = dirnm(NULL, 0, "/etc/fstab");
+	result += test(dir || errno != EINVAL, "dirnm() without a buffer fails with EINVAL");
+
+	return result;
+}
+
 static int belows(void)
 {
 	struct { const char *path, *dir; int exp; } tc[] = {
@@ -112,5 +147,5 @@ static int belows(void)
 
 int main(void)
 {
-	return basenames() + pasting() + dirlens() + belows();
+	return basenames() + pasting() + dirlens() + dirnames() + belows();
 }

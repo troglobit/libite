@@ -22,6 +22,7 @@
  * @copyright ISC License
  */
 
+#include <errno.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -90,7 +91,8 @@ int paste(char *buf, size_t len, const char *dir, const char *file)
  * The directory part is what precedes the last slash in @p path, so
  * for "/etc/fstab" the result is 4.  For a file in the root directory,
  * e.g., "/fstab", it is the slash itself and the result is 1.  Use with
- * the precision of printf(), "%.*s", or with strlcpy().
+ * the precision of printf(), "%.*s", or with strlcpy().  See dirnm()
+ * for a copy of the directory part.
  *
  * The result is always shorter than @p path, so a loop that walks up
  * the directories of a path ends, with the root directory as its last
@@ -116,6 +118,52 @@ int dirlen(const char *path)
 		return path[1] != 0;
 
 	return slash - path;
+}
+
+/**
+ * Copy the directory part of a path, without modifying the path
+ * @param buf   Buffer for the directory
+ * @param len   Size of @p buf, in bytes
+ * @param path  Path to a file
+ *
+ * Like dirname(3), but never modifies @p path and never returns a
+ * pointer to static memory.  The directory is what precedes the last
+ * slash in @p path, see dirlen().  Like basenm() it does not skip a
+ * trailing slash, so for "/usr/lib/" the result is "/usr/lib".
+ *
+ * A @p path without a slash, also @c NULL, gives ".", and the root
+ * directory gives "/".
+ *
+ * @returns @p buf, or @c NULL with @a errno set to @c EINVAL if there
+ * is no buffer, or @c ENAMETOOLONG if the directory does not fit, in
+ * which case @p buf is the empty string.
+ * @ingroup file
+ */
+char *dirnm(char *buf, size_t len, const char *path)
+{
+	const char *dir = path;
+	size_t dlen = dirlen(path);
+
+	if (!buf || !len) {
+		errno = EINVAL;
+		return NULL;
+	}
+
+	if (!dlen) {
+		dir  = path && path[0] == '/' ? "/" : ".";
+		dlen = 1;
+	}
+
+	if (dlen >= len) {
+		buf[0] = 0;
+		errno = ENAMETOOLONG;
+		return NULL;
+	}
+
+	memcpy(buf, dir, dlen);
+	buf[dlen] = 0;
+
+	return buf;
 }
 
 /**

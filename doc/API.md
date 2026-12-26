@@ -128,7 +128,7 @@ parse simple line based files.
 
   Length of the directory part of `path`, what precedes the last slash.
   Zero if there is no slash.  Use with `"%.*s"` or `strlcpy()` to get
-  the directory, without modifying `path`.
+  the directory, without modifying `path`, or see `dirnm()`.
 
   For a file in the root directory, e.g., `/fstab`, the directory part
   is the slash itself and the result is 1.  The root directory has no
@@ -137,6 +137,14 @@ parse simple line based files.
   > **Note:** in Infix a `NULL` path crashed, here the result is 0.  The
   > result for a file in the root directory was 0 in Infix, the same as
   > for a file name without a directory.
+
+- `dirnm(buf, len, path)`
+
+  Like `dirname()`, but never modifies its argument.  Copies the
+  directory part of `path` to `buf`, and returns `buf`.  A `path`
+  without a slash gives `.`, and the root directory gives `/`.  Like
+  `basenm()` it does not skip a trailing slash.  Returns `NULL` if the
+  directory does not fit in `buf`, which is then the empty string.
 
 - `dir(dir, ext, filter, list, strip)`
 

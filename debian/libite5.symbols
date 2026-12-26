@@ -10,6 +10,7 @@ libite.so.5 libite5 #MINVER#
  copyfilecb@Base 2.7.0
  dir@Base 2.0.0
  dirlen@Base 2.7.0
+ dirnm@Base 2.7.0
  dirperm@Base 2.7.0
  erasef@Base 2.4.0
  fcopyfile@Base 2.0.0
