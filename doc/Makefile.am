@@ -1,5 +1,5 @@
 dist_doc_DATA  = API.md
-EXTRA_DIST     = API.md Doxyfile.in libite.css
+EXTRA_DIST     = API.md Doxyfile.in libite.css img
 DISTCLEANFILES = libite.tag
 
 if ENABLE_HTML
@@ -24,5 +24,8 @@ uninstall-local:
 clean-local:
 	-rm -rf html libite.tag
 
+# The README is the main page and refers to its logo by path in the repo
 doc:  doxygen-doc
+	$(MKDIR_P) html/doc/img
+	$(INSTALL_DATA) $(srcdir)/img/logo-2x.png html/doc/img/
 endif

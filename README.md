@@ -1,6 +1,10 @@
--lite | Frog DNA, basically
-===========================
+<div align="center">
+
+<img src="doc/img/logo-2x.png" alt="-lite: frog DNA, basically" width="370">
+
 [![GitHub Status][]][GitHub] [![Docs Status][]][Docs] [![Coverity Status][]][Coverity Scan]
+
+</div>
 
 Table of Contents
 -----------------
