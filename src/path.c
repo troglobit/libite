@@ -88,11 +88,16 @@ int paste(char *buf, size_t len, const char *dir, const char *file)
  * @param path  Path to a file
  *
  * The directory part is what precedes the last slash in @p path, so
- * for "/etc/fstab" the result is 4.  Use with the precision of printf(),
- * "%.*s", or with strlcpy().
+ * for "/etc/fstab" the result is 4.  For a file in the root directory,
+ * e.g., "/fstab", it is the slash itself and the result is 1.  Use with
+ * the precision of printf(), "%.*s", or with strlcpy().
  *
- * @returns Number of characters before the last slash in @p path.  Zero
- * if it has no slash, or only a leading one, or is @c NULL.
+ * The result is always shorter than @p path, so a loop that walks up
+ * the directories of a path ends, with the root directory as its last
+ * stop for an absolute path.
+ *
+ * @returns Number of characters in the directory part of @p path.  Zero
+ * if it has no slash, is the root directory, or is @c NULL.
  * @ingroup file
  */
 int dirlen(const char *path)
@@ -103,10 +108,14 @@ int dirlen(const char *path)
 		return 0;
 
 	slash = strrchr(path, '/');
-	if (slash)
-		return slash - path;
+	if (!slash)
+		return 0;
 
-	return 0;
+	/* The root is the directory of "/fstab", but has none itself */
+	if (slash == path)
+		return path[1] != 0;
+
+	return slash - path;
 }
 
 /**

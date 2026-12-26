@@ -127,10 +127,16 @@ parse simple line based files.
 - `dirlen(path)`
 
   Length of the directory part of `path`, what precedes the last slash.
-  Zero if there is no slash, or only a leading one.  Use with `"%.*s"`
-  or `strlcpy()` to get the directory, without modifying `path`.
+  Zero if there is no slash.  Use with `"%.*s"` or `strlcpy()` to get
+  the directory, without modifying `path`.
 
-  > **Note:** in Infix a `NULL` path crashed, here the result is 0.
+  For a file in the root directory, e.g., `/fstab`, the directory part
+  is the slash itself and the result is 1.  The root directory has no
+  directory part, so a loop that walks up a path ends after the root.
+
+  > **Note:** in Infix a `NULL` path crashed, here the result is 0.  The
+  > result for a file in the root directory was 0 in Infix, the same as
+  > for a file name without a directory.
 
 - `dir(dir, ext, filter, list, strip)`
 

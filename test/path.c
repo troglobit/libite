@@ -57,15 +57,23 @@ static int dirlens(void)
 		{ "/etc/fstab",    4 },
 		{ "/etc/",         4 },
 		{ "relative/file", 8 },
-		{ "/fstab",        0 },
+		{ "/fstab",        1 },
+		{ "/",             0 },
 		{ "fstab",         0 },
 		{ "",              0 },
 		{ NULL,            0 },
 	};
+	char path[] = "/usr/lib/libite.so";
 	int result = 0;
+	int len;
 
 	for (size_t i = 0; i < NELEMS(tc); i++)
 		result += test(dirlen(tc[i].path) != tc[i].exp, "dirlen(%s) is %d", tc[i].path ?: "NULL", tc[i].exp);
+
+	/* Visits /usr/lib, /usr, and /.  The limit is for when it does not stop */
+	for (int i = 0; i < 5 && (len = dirlen(path)); i++)
+		path[len] = 0;
+	result += test(len || strcmp(path, "/"), "dirlen() walks up to the root, and stops");
 
 	return result;
 }
