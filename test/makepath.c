@@ -75,6 +75,17 @@ int test_umask(void)
 		}
 	}
 
+	/* makepath() has no mode, so there the umask decides */
+	old = umask(0027);
+	ret = makepath(BASEDIR "/um/mp/sub");
+	umask(old);
+	if (ret || stat(BASEDIR "/um/mp", &sb) || (sb.st_mode & 07777) != 0750 ||
+	    stat(BASEDIR "/um/mp/sub", &sb) || (sb.st_mode & 07777) != 0750) {
+		fprintf(stderr, "Failed: makepath() mode %04o, expected 0750\n",
+			sb.st_mode & 07777);
+		return 1;
+	}
+
 	return 0;
 }
 

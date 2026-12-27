@@ -30,19 +30,8 @@
 #include <sys/types.h>
 #include "lite.h"
 
-/**
- * makepath() but takes a mode_t argument.
- * @param dir   Directory to created, relative or absolute
- * @param mode  A &mode_t mode to create @a dir with
- *
- * Directories are created with exactly @a mode, the process umask is
- * not applied like it is for mkdir(2).  If @a dir exists but is not a
- * directory, the call fails with @c ENOTDIR.
- *
- * @returns POSIX OK(0) on success, otherwise -1 with @a errno set.
- * @ingroup file
- */
-int mkpath(const char *dir, mode_t mode)
+/* With exact set, directories get mode whatever the umask */
+static int do_mkpath(const char *dir, mode_t mode, int exact)
 {
 	struct stat sb;
 
@@ -59,12 +48,29 @@ int mkpath(const char *dir, mode_t mode)
 		return -1;
 	}
 
-	mkpath(dirname(strdupa(dir)), mode);
+	do_mkpath(dirname(strdupa(dir)), mode, exact);
 
 	if (mkdir(dir, mode))
 		return -1;
 
-	return chmod(dir, mode);
+	return exact ? chmod(dir, mode) : 0;
+}
+
+/**
+ * makepath() but takes a mode_t argument.
+ * @param dir   Directory to created, relative or absolute
+ * @param mode  A &mode_t mode to create @a dir with
+ *
+ * Directories are created with exactly @a mode, the process umask is
+ * not applied like it is for mkdir(2).  If @a dir exists but is not a
+ * directory, the call fails with @c ENOTDIR.
+ *
+ * @returns POSIX OK(0) on success, otherwise -1 with @a errno set.
+ * @ingroup file
+ */
+int mkpath(const char *dir, mode_t mode)
+{
+	return do_mkpath(dir, mode, 1);
 }
 
 /**
@@ -104,9 +110,12 @@ int fmkpath(mode_t mode, const char *fmt, ...)
  * Create all components of the specified directory.
  * @param dir  Directory to create.
  *
+ * Directories are created with mode 0777 less the process umask, like
+ * mkdir -p does.
+ *
  * @note It is strongly recommended to use mkpath() over this function
- * since it has the @a mode argument while this function default to
- * 0777, which in most cases is insecure.
+ * since it has the @a mode argument, while the mode here depends on the
+ * umask of the caller.
  *
  * @returns POSIX OK (0) on success, otherwise -1 and @a errno set
  * appropriately.
@@ -119,7 +128,7 @@ int fmkpath(mode_t mode, const char *fmt, ...)
  */
 int makepath(const char *dir)
 {
-	return mkpath(dir, 0777);
+	return do_mkpath(dir, 0777, 0);
 }
 
 /**

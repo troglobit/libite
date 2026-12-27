@@ -5,9 +5,10 @@ API Documentation
 Important Note
 --------------
 
-When using functions like `mkpath()`, `makepath()`, and `makefifo()`,
-make sure your `umask()` is correct so you do not accidentally create
-files and directories accessible to other users than intended.
+When using functions like `makepath()` and `makefifo()`, make sure your
+`umask()` is correct so you do not accidentally create files and
+directories accessible to other users than intended.  Functions that
+take a mode, like `mkpath()`, apply it as given, whatever the umask.
 
 
 Files and Directories
@@ -285,11 +286,13 @@ parse simple line based files.
 
 - `makepath(dir)`
 
-  Create all components of the specified directory.
+  Create all components of the specified directory, with mode 0777 less
+  the process umask.
 
 - `mkpath(dir, mode)`
 
   Like `makepath()`, but also takes a `mode_t` permission mode argument.
+  Directories get exactly `mode`, the umask is not applied.
 
 - `fmkpath(mode, fmt, ...)`
 
