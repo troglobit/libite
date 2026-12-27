@@ -22,9 +22,7 @@ jobs:
           ./configure --prefix=
       - name: Build release ...
         run: |
-          make release
-          mkdir -p artifacts/
-          mv ../*.tar.* artifacts/
+          make distcheck || (find . -name test-suite.log -exec cat {} +; false)
       - name: Extract ChangeLog entry ...
         run: |
           ./doc/mkrel.sh < ChangeLog.md > release.md
@@ -33,4 +31,4 @@ jobs:
         with:
           name: Libite (-lite) ${{ github.ref_name }}
           bodyFile: "release.md"
-          artifacts: "artifacts/*"
+          artifacts: "*.tar.gz"

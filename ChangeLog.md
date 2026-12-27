@@ -7,7 +7,26 @@ All notable changes to the project are documented in this file.
 [v2.7.0][] - 2026-12-27
 -----------------------
 
+> [!NOTE]
+> `mkpath()`, `fmkpath()`, and `copyfile()` no longer let the process
+> umask narrow the mode they set.  A directory or file can come out with
+> wider permissions than in v2.6.2, e.g., `mkpath(dir, 0755)` with umask
+> 0027 now gives 0755, it used to give 0750.  Please check the modes
+> you pass.  `makepath()` is not affected, it still follows the umask.
+
 ### Changes
+- `strlcpy()`, `strlcat()`, `strtonum()`, and `reallocarray()` are only
+  built when the C library lacks them.  GLIBC has the first two since
+  v2.38 and the last since v2.26, so there `libite.so` no longer exports
+  them, programs get them from the C library instead.  The new header
+  `liteconf.h`, made by `configure`, tells which ones libite has
+- Bump ABI version, new functions and options.  The library is backwards
+  compatible, so the soname is still `libite.so.5`
+- `copyfile()` looks up its source and destination once and works on
+  what it found.  It used to check them first and open them by name
+  later, which left room for someone to swap a file in between.  With
+  `LITE_FOPT_NOFOLLOW` that now also covers a destination that is a
+  symlink to a directory
 - New helper functions, most of them from Finit and Infix:
   - `basenm()`, like `basename()` but never modifies its argument
   - `paste()`, join a directory and a file name with one slash
@@ -37,43 +56,33 @@ All notable changes to the project are documented in this file.
   - `ttraw()`, `ttcooked()`, and `getkey()`, for full screen programs:
     raw mode, and decoding of arrow and function keys
   - `copyfilecb()`, like `copyfile()` with a callback for progress
-- `initscr()` asks the kernel for the terminal size before it resorts to
-  probing the terminal, so it is cheap to call again on `SIGWINCH`
-- Add example, `example/lc.c`, a small two-pane file manager built on
-  the library.  It is built with the library, but not installed
-- Add `LITE_FOPT_RSYNC_LINKS` option to `rsync()`, recreates symlinks to
-  files in the destination instead of copying what they point to
 - Add `LITE_FOPT_NOSUID` option to `copyfile()` and `rsync()`, clears
   the set-user-ID and set-group-ID bits on the copy.  The default is
   still the mode of the source, which for root includes them
 - Add `LITE_FOPT_NOFOLLOW` option to `copyfile()`, fails with `ELOOP`
   instead of writing through a symlink at the destination
+- Add `LITE_FOPT_RSYNC_LINKS` option to `rsync()`, recreates symlinks to
+  files in the destination instead of copying what they point to
 - Add `LITE_FOPT_RSYNC_DIRLINKS` option to `rsync()`, for use with
   `LITE_FOPT_RSYNC_LINKS`, recreates symlinks to directories too instead
   of copying what they point to
-- `copyfile()` looks up its source and destination once and works on
-  what it found.  It used to check them first and open them by name
-  later, which left room for someone to swap a file in between.  With
-  `LITE_FOPT_NOFOLLOW` that now also covers a destination that is a
-  symlink to a directory
-- `strlcpy()`, `strlcat()`, `strtonum()`, and `reallocarray()` are only
-  built when the C library lacks them.  GLIBC has the first two since
-  v2.38 and the last since v2.26, so there `libite.so` no longer exports
-  them, programs get them from the C library instead.  The new header
-  `liteconf.h`, made by `configure`, tells which ones libite has
-- Bump ABI version, new functions and options.  The library is backwards
-  compatible, so the soname is still `libite.so.5`
+- `initscr()` asks the kernel for the terminal size before it resorts to
+  probing the terminal, so it is cheap to call again on `SIGWINCH`
+- Add example, `example/lc.c`, a small two-pane file manager built on
+  the library.  It is built with the library, but not installed
 - The API documentation has moved to <https://troglobit.github.io/libite/>
   and is now grouped by topic, with a navigation tree and a search box
 - Document that `which()` and `whichp()` skip empty components in
   `PATH`, the current directory is only searched when listed, e.g., `.`
+- As of this release there are no XZ compressed tarballs, and no `.md5`
+  or `.sha256` files, GitHub lists a checksum for every release file
 
 ### Fixes
-- Fix `rsync()` of a directory to a destination that did not exist and
-  was given without a slash at the end.  Every file was copied to that
-  one name, each on top of the one before.  The destination is now
-  created as a directory.  If a file is in the way, `rsync()` fails
-  with `ENOTDIR`
+- Fix `mkpath()`, and `fmkpath()`, not applying the given mode when the
+  process umask is more restrictive, e.g., requesting 0755 with umask
+  0027 silently created a 0750 directory
+- Fix `copyfile()` not preserving the source file mode when the process
+  umask is more restrictive
 - Fix `movefile()` to another file system.  A set-user-ID program that
   root moved became set-user-ID root.  The copy now gets the owner and
   group of the original, and the set-user-ID and set-group-ID bits only
@@ -81,47 +90,48 @@ All notable changes to the project are documented in this file.
   and replaces a symlink at the destination where it used to write to
   what the symlink pointed to.  A file at the destination is replaced
   when the copy is complete, a failed move used to leave it cut short
+- Fix buffer overflows in `telnet_expect()` and `telnet_session()` when
+  the server sends more than `BUFSIZ` bytes before the expected string
+- Fix `rsync()` truncating paths longer than 255 characters, which could
+  copy the wrong file or directory and write one byte past a buffer.
+  There is no longer a limit on the path length.  Errors in
+  sub-directories are now also reported
+- Fix `rsync()` of a directory to a destination that did not exist and
+  was given without a slash at the end.  Every file was copied to that
+  one name, each on top of the one before.  The destination is now
+  created as a directory.  If a file is in the way, `rsync()` fails
+  with `ENOTDIR`
 - Fix `copyfile()` emptying a file that was copied onto itself, it now
   fails with `EINVAL`.  The same applied to `rsync()` of a directory
   onto itself
+- Fix `copyfile()`, and `movefile()` across file systems, reporting
+  success when reading or writing fails after the first block.  A
+  failed `movefile()` could leave a truncated copy and remove the source
+- Fix #22: `fcopyfile()` truncated binary data at the first NUL byte in
+  each chunk, and returned success on read and write errors
+- Fix #23: `copyfile()` ignored `LITE_FOPT_COPYFILE_SYM` and always
+  copied what a symlink points to.  It now recreates the symlink, also
+  when it is dangling or points to a directory
+- Fix `mkpath()`, `fmkpath()`, and `makepath()` returning success when
+  the path exists but is not a directory, they now fail with `ENOTDIR`
+- Fix `writesf()`, `writellf()`, and `writedf()` returning success when
+  the write fails, e.g., on a file opened read-only
+- Fix `fsendfile()` returning the number of bytes copied, instead of
+  -1, when reading from the source stream fails
 - Fix `textcolor()` and `textbackground()` in `conio.h`, each reset what
   the other had set, so a text color could not be used on a colored
   background.  They now leave the other attributes alone, and `BLACK`
   is black, it used to reset the color.  Use `textattr(RESETATTR)` to
   reset
+- Fix `lftok()` and friends reading a line longer than 255 characters
+  as several lines.  There is no longer a limit on the line length
+- Fix #21: build failure on systems without `fork()`, e.g., uClibc on
+  ARMv7-M.  The library is now built without `runbg()` on such systems
 - Fix dangling else warning from `textattr()`, `textcolor()`, and
   `textbackground()` in `conio.h` when used in an `if` statement without
   braces.  Also, `conio.h` did not include `string.h`, which
   `printhdr()` needs
-- Fix #23: `copyfile()` ignored `LITE_FOPT_COPYFILE_SYM` and always
-  copied what a symlink points to.  It now recreates the symlink, also
-  when it is dangling or points to a directory
-- Fix #22: `fcopyfile()` truncated binary data at the first NUL byte in
-  each chunk, and returned success on read and write errors
-- Fix #21: build failure on systems without `fork()`, e.g., uClibc on
-  ARMv7-M.  The library is now built without `runbg()` on such systems
-- Fix `rsync()` truncating paths longer than 255 characters, which could
-  copy the wrong file or directory and write one byte past a buffer.
-  There is no longer a limit on the path length.  Errors in
-  sub-directories are now also reported
-- Fix `lftok()` and friends reading a line longer than 255 characters
-  as several lines.  There is no longer a limit on the line length
-- Fix buffer overflows in `telnet_expect()` and `telnet_session()` when
-  the server sends more than `BUFSIZ` bytes before the expected string
-- Fix `copyfile()` not preserving the source file mode when the process
-  umask is more restrictive
-- Fix `mkpath()`, and `fmkpath()`, not applying the given mode when the
-  process umask is more restrictive, e.g., requesting 0755 with umask
-  0027 silently created a 0750 directory
-- Fix `mkpath()`, `fmkpath()`, and `makepath()` returning success when
-  the path exists but is not a directory, they now fail with `ENOTDIR`
-- Fix `fsendfile()` returning the number of bytes copied, instead of
-  -1, when reading from the source stream fails
-- Fix `writesf()`, `writellf()`, and `writedf()` returning success when
-  the write fails, e.g., on a file opened read-only
-- Fix `copyfile()`, and `movefile()` across file systems, reporting
-  success when reading or writing fails after the first block.  A
-  failed `movefile()` could leave a truncated copy and remove the source
+
 
 [v2.6.2][] - 2025-11-22
 -----------------------

@@ -18,20 +18,14 @@ Release Checklist
   - Inform users in a plain language of changes and bug fixes
   - Do *not* copy-paste GIT commit logs!
   - Order entrys according to importance, most relevant first
-* Run unit tests: `make check`
+* Run unit tests: `make check`, and `make distcheck`
 * Do we need to bump the ABI version? (Probably, see below)
-* Tag
+* Set the version in `configure.ac`, it names the tarball
+* Tag, e.g., `v2.7.0`
 * Push last commit(s) *and* tags to GitHub
-* Make release
-
-        make distclean
-        ./autogen.sh
-        ./configure
-        make release
-
-* Create new release in GitHub releases page
-* Copy and paste ChangeLog entry, check any stale links!
-* Upload release tarball and MD5 files
+* The release workflow builds the tarball and publishes the release,
+  with the ChangeLog entry as its text.  Check the result for stale
+  links!  GitHub lists a SHA-256 digest for each file
 
 
 Library Versioning

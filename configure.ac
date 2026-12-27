@@ -1,6 +1,6 @@
-AC_INIT(libite, 2.7.0-pre, https://github.com/troglobit/libite/issues)
+AC_INIT(libite, 2.7.0, https://github.com/troglobit/libite/issues)
 AC_CONFIG_AUX_DIR(aux)
-AM_INIT_AUTOMAKE([1.11 foreign dist-xz])
+AM_INIT_AUTOMAKE([1.11 foreign])
 AM_SILENT_RULES([yes])
 
 AC_CONFIG_SRCDIR(src/lite.h)
