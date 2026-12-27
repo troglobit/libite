@@ -12,7 +12,6 @@ Table of Contents
 * [Introduction](#introduction)
 * [Using -lite](#using--lite)
 * [API](doc/API.md)
-  * [Important Note](doc/API.md#important-note)
   * [Files and Directories](doc/API.md#files-and-directories)
   * [Reading and Writing Values](doc/API.md#reading-and-writing-values)
   * [Strings](doc/API.md#strings)
@@ -24,7 +23,8 @@ Table of Contents
 * [Origin & References](#origin--references)
 
 
-> **NOTE:** Incompatible changes in v2.0 compared to v1.x!
+> [!NOTE]
+> Incompatible changes in v2.0 compared to v1.x!
 
 Introduction
 ------------
@@ -43,8 +43,9 @@ recommended when traversing lists to delete/free nodes.
 The code is open sourced under a mix of permissive Open Source licenses:
 [MIT/X11 license][MIT], [ISC license][ISC], and [BSD licenses][BSD].
 
-> **Tip:** have a look at my blog post about other useful UNIX API's!
->          https://troglobit.com/post/2020-02-22-useful-unix-apis/
+> [!TIP]
+> Have a look at my blog post about other useful UNIX API's!
+> https://troglobit.com/post/2020-02-22-useful-unix-apis/
 
 
 Using -lite
@@ -62,9 +63,10 @@ use in your applications:
 #include <libite/tree.h>
 ```
 
-> **Note:** prior to v2.5.0, the `lite/` namespace was used for headers,
-> which is still available in the default install.  This clashed with
-> the headers of the LiTE library from the DirectFB project.
+> [!NOTE]
+> Prior to v2.5.0, the `lite/` namespace was used for headers, which
+> is still available in the default install.  This clashed with the
+> headers of the LiTE library from the DirectFB project.
 
 The output from the `pkg-config` tool holds no surprises:
 
@@ -73,8 +75,9 @@ $ pkg-config --libs --static --cflags libite
 -I/usr/local/include -D_LIBITE_LITE -L/usr/local/lib -lite
 ```
 
-> **Note:** `_LIBITE_LITE` is defined since v2.5.0, useful for software
-> that want to be able to build against headers from an older libite:
+> [!NOTE]
+> `_LIBITE_LITE` is defined since v2.5.0, useful for software that
+> want to be able to build against headers from an older libite:
 >
 > ```C
 > #ifdef _LIBITE_LITE
@@ -101,6 +104,7 @@ proggy_CFLAGS = $(lite_CFLAGS)
 proggy_LDADD  = $(lite_LIBS)
 ```
 
+> [!TIP]
 > API Documentation: https://troglobit.github.io/libite/
 
 For a longer example, see [example/lc.c](example/lc.c), a small two-pane
@@ -126,9 +130,10 @@ files, required for systems with DirectFB LiTE.  The default, however,
 is to install the symlink to ensure compatibility with existing software
 that depends on the `-lite` library headers in their previous namespace.
 
-**Note:** When checking out code from GIT, use <kbd>./autogen.sh</kbd>
-to generate a `configure` script.  It is a generated file and otherwise
-only included in released tarballs.
+> [!NOTE]
+> When checking out code from GIT, use <kbd>./autogen.sh</kbd> to
+> generate a `configure` script.  It is a generated file and otherwise
+> only included in released tarballs.
 
 
 Origin & References
